@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ================================================================
-Kairozen Deposit Bot - Auto Payment Bakong KHQR + Safe Store
+KhmerSMM Panel Bot - Auto Payment Bakong KHQR + Full SMM Services
 Compatible: Python 3.10+ (Termux / Pydroid 3 / Render)
 ================================================================
 """
@@ -61,15 +61,20 @@ def _ensure_deps():
 _ensure_deps()
 
 # ===============================================================
-#  CONFIG (Bakong Open API Token & Merchant Info)
+#  CONFIG (Bakong KHQR, SMM Provider API & Admin)
 # ===============================================================
-BOT_TOKEN          = "9185336041:AAHyrGRDnIrSzT9tqDWKMZIGjqmVNU4X2HM"
+BOT_TOKEN          = "9088591731:AAHp10rC_6oTVYtjN-krBOVcufN_oZLq514"
 ADMIN_ID           = 8807182741
 
 BAKONG_TOKEN       = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7ImlkIjoiMjI2YTQ5YmJkNWY5NDRhMyJ9LCJpYXQiOjE3OTQxOTIzOTgsImV4cCI6MTgwMTk2ODM5OH0.PggPYpRIIZJA7GzXWWpWnCXcI7VX9-3T3wuy2Pn1e1Y"
 BANK_ACCOUNT       = "mon_samnang@bkrt"
 MERCHANT_NAME      = "KhmerSmm"
 MERCHANT_CITY      = "Phnom Penh"
+
+# ដាក់ SMM_API_URL និង SMM_API_KEY (តាម Environment Variables ឬផ្ទាល់) ដើម្បីទាញសេវាកម្មទាំងអស់ស្វ័យប្រវត្តិ
+SMM_API_URL        = os.environ.get("SMM_API_URL", "").strip()
+SMM_API_KEY        = os.environ.get("SMM_API_KEY", "").strip()
+SMM_PRICE_MULTIPLIER = float(os.environ.get("SMM_PRICE_MULTIPLIER", "1.0"))
 
 DEPOSIT_EXPIRE_SEC = 300
 
@@ -80,8 +85,8 @@ DATA_LOCK      = threading.RLock()
 WALLETS_FILE   = "aio_wallets.json"
 USERS_FILE     = "aio_users.json"
 STORE_DEP_FILE = "aio_store_deposits.json"
-ACCOUNTS_FILE  = "aio_accounts.json"
-ORDERS_FILE    = "aio_orders.json"
+SERVICES_FILE  = "aio_smm_services.json"
+ORDERS_FILE    = "aio_smm_orders.json"
 
 def _load(path, default):
     with DATA_LOCK:
@@ -107,95 +112,99 @@ store_deps = _load(STORE_DEP_FILE, {})
 orders_db  = _load(ORDERS_FILE, {})
 waiting    = {}
 
-default_accounts = [
+default_services = [
     {
-        "id": "acc_chatgpt_pro_1",
-        "key": "chatgpt_pro",
-        "title": "ChatGPT Pro",
-        "price": 10.00,
-        "duration": "1ខែ",
-        "category": "ai",
-        "desc": "គណនី ChatGPT Pro កម្រិតខ្ពស់ សម្រាប់ការងារ AI និង Coding រហ័សរលូន។",
-        "data": "Email: chatgpt.pro01@mail.com | Pass: ProPass#2026",
-        "sold": False,
-        "buyer": None
+        "id": "17102",
+        "platform": "tiktok",
+        "category": "TikTok - Views [ Cheapest ]",
+        "title": "TikTok Video Views ~ Max Unlimited - 100M/Days - Instant - NO REFILL",
+        "rate_per_1k": 0.0094,
+        "min": 100,
+        "max": 2147483647,
+        "speed": "50K+/hour",
+        "avg_time": "47 minutes",
+        "guarantee": "NO REFILL",
+        "example_link": "https://www.tiktok.com/@username/video/123456789"
     },
     {
-        "id": "acc_surfshark_1",
-        "key": "surfshark_vpn",
-        "title": "VPN Surfshark",
-        "price": 8.99,
-        "duration": "1ខែ",
-        "category": "vpn",
-        "desc": "ការពារភាពឯកជន លឿនលឿន ប្តូរ Server បានច្រើនប្រទេសដោយគ្មានដែនកំណត់។",
-        "data": "Email: surfshark01@mail.com | Pass: VpnSafe#2026",
-        "sold": False,
-        "buyer": None
+        "id": "17103",
+        "platform": "tiktok",
+        "category": "TikTok - Views [ Cheapest ]",
+        "title": "TikTok Video Views ~ Max Unlimited - 100M/Days - Instant - REFILL 30D",
+        "rate_per_1k": 0.01,
+        "min": 100,
+        "max": 10000000,
+        "speed": "50K+/hour",
+        "avg_time": "47 minutes",
+        "guarantee": "30 Days Refill",
+        "example_link": "https://www.tiktok.com/@username/video/123456789"
     },
     {
-        "id": "acc_super_grok_1",
-        "key": "super_grok",
-        "title": "Supper Grok",
-        "price": 10.00,
-        "duration": "1ខែ",
-        "category": "ai",
-        "desc": "មុខងារ AI ឆ្លើយតបរហ័ស វិភាគទិន្នន័យ និងបង្កើតមាតិកាពេញលេញ។",
-        "data": "Email: supergrok01@mail.com | Pass: GrokAI#2026",
-        "sold": False,
-        "buyer": None
+        "id": "16984",
+        "platform": "facebook",
+        "category": "Facebook - Followers [ Real Accounts ]",
+        "title": "Facebook - All Type Profile/Page Followers - Instant - 30D REFILL",
+        "rate_per_1k": 1.50,
+        "min": 100,
+        "max": 100000,
+        "speed": "20k/day",
+        "avg_time": "30 minutes",
+        "guarantee": "30 Days Refill",
+        "example_link": "https://www.facebook.com/yourpage"
     },
     {
-        "id": "acc_yt_premium_1",
-        "key": "youtube_premium",
-        "title": "YouTube Premium",
-        "price": 3.00,
-        "duration": "1ខែ",
-        "category": "media",
-        "desc": "មើលវីដេអូគ្មានការរំខានដោយផ្សាយពាណិជ្ជកម្ម និងចាក់ Background បាន។",
-        "data": "Email: ytprem01@mail.com | Pass: MediaTube#2026",
-        "sold": False,
-        "buyer": None
+        "id": "16985",
+        "platform": "facebook",
+        "category": "Facebook - Post Likes",
+        "title": "Facebook Post Likes - Fast Start - Non Drop",
+        "rate_per_1k": 0.80,
+        "min": 50,
+        "max": 50000,
+        "speed": "10k/day",
+        "avg_time": "15 minutes",
+        "guarantee": "Non Drop",
+        "example_link": "https://www.facebook.com/share/p/..."
     },
     {
-        "id": "acc_canva_pro_1",
-        "key": "canva_pro",
-        "title": "Canva Pro",
-        "price": 12.99,
-        "duration": "1ខែ",
-        "category": "design",
-        "desc": "រចនាក្រាហ្វិក Template Pro, Background Remover និង Font ពេញលេញ។",
-        "data": "Email: canvapros01@mail.com | Pass: DesignPro#2026",
-        "sold": False,
-        "buyer": None
+        "id": "17201",
+        "platform": "instagram",
+        "category": "Instagram - Followers",
+        "title": "Instagram Followers - High Quality - Instant Start",
+        "rate_per_1k": 1.80,
+        "min": 100,
+        "max": 50000,
+        "speed": "5k/day",
+        "avg_time": "25 minutes",
+        "guarantee": "30 Days Refill",
+        "example_link": "https://www.instagram.com/username/"
     },
     {
-        "id": "acc_gemini_pro_18",
-        "key": "gemini_pro",
-        "title": "Gemini Pro",
-        "price": 5.00,
-        "duration": "18ខែ",
-        "category": "ai",
-        "desc": "ប្រើប្រាស់ Gemini Pro រយៈពេល 18 ខែពេញ ជំនួយការ AI ដ៏មានថាមពល។",
-        "data": "Email: geminipro01@mail.com | Pass: Gemini18M#2026",
-        "sold": False,
-        "buyer": None
+        "id": "17301",
+        "platform": "youtube",
+        "category": "YouTube - Subscribers",
+        "title": "YouTube Subscribers - Safe & Stable - 30D Refill",
+        "rate_per_1k": 8.50,
+        "min": 100,
+        "max": 20000,
+        "speed": "1k/day",
+        "avg_time": "1 hour",
+        "guarantee": "30 Days Refill",
+        "example_link": "https://www.youtube.com/@channel"
     },
     {
-        "id": "acc_capcut_pro_1",
-        "key": "capcut_pro",
-        "title": "CapCut Pro",
-        "price": 3.99,
-        "duration": "1ខែ",
-        "category": "design",
-        "desc": "កាត់តវីដេអូប្រើ Effect, Transitions និង Export គុណភាពខ្ពស់គ្មាន Watermark។",
-        "data": "Email: capcutpro01@mail.com | Pass: CapEdit#2026",
-        "sold": False,
-        "buyer": None
+        "id": "17401",
+        "platform": "telegram",
+        "category": "Telegram - Channel/Group Members",
+        "title": "Telegram Channel / Group Members - Fast Delivery",
+        "rate_per_1k": 1.20,
+        "min": 100,
+        "max": 100000,
+        "speed": "15k/day",
+        "avg_time": "20 minutes",
+        "guarantee": "30 Days Refill",
+        "example_link": "https://t.me/yourchannel"
     }
 ]
-
-if not os.path.exists(ACCOUNTS_FILE):
-    _save(ACCOUNTS_FILE, default_accounts)
 
 bot = telebot.TeleBot(BOT_TOKEN, parse_mode=None)
 
@@ -209,29 +218,129 @@ def _make_session():
 
 http = _make_session()
 
+def _detect_platform(name_or_cat: str) -> str:
+    txt = (name_or_cat or "").lower()
+    if "tiktok" in txt:
+        return "tiktok"
+    if "facebook live" in txt or "fb live" in txt:
+        return "facebook_live"
+    if "facebook" in txt or "fb " in txt:
+        return "facebook"
+    if "instagram" in txt or "ig " in txt:
+        return "instagram"
+    if "youtube" in txt or "yt " in txt:
+        return "youtube"
+    if "telegram" in txt or "tg " in txt:
+        return "telegram"
+    if "traffic" in txt or "website" in txt:
+        return "website_traffic"
+    return "all"
+
+def sync_smm_services_from_api(multiplier: float = SMM_PRICE_MULTIPLIER):
+    if not SMM_API_URL or not SMM_API_KEY:
+        return False
+    try:
+        resp = http.post(
+            SMM_API_URL,
+            data={"key": SMM_API_KEY, "action": "services"},
+            timeout=25,
+        )
+        if not resp.ok:
+            logger.warning(f"[SMM Sync] HTTP {resp.status_code}")
+            return False
+
+        raw_list = resp.json()
+        if not isinstance(raw_list, list) or not raw_list:
+            return False
+
+        imported = []
+        for item in raw_list:
+            svc_id = str(item.get("service", "")).strip()
+            title = str(item.get("name", "")).strip()
+            cat = str(item.get("category", "General Services")).strip()
+            if not svc_id or not title:
+                continue
+            rate = round(float(item.get("rate", 0)) * float(multiplier), 6)
+            min_q = int(float(item.get("min", 100)))
+            max_q = int(float(item.get("max", 100000)))
+            imported.append({
+                "id": svc_id,
+                "platform": _detect_platform(f"{cat} {title}"),
+                "category": cat,
+                "title": title,
+                "rate_per_1k": rate,
+                "min": min_q,
+                "max": max_q,
+                "speed": "Fast / Auto",
+                "avg_time": "30 minutes",
+                "guarantee": "30 Days Refill" if item.get("refill") else "No Refill",
+                "example_link": "https://..."
+            })
+
+        if imported:
+            _save(SERVICES_FILE, imported)
+            logger.info(f"{CLR_GREEN}[SMM Sync] Loaded {len(imported)} services into {SERVICES_FILE}{CLR_RESET}")
+            return True
+    except Exception as e:
+        logger.error(f"{CLR_RED}[SMM Sync] Error: {e}{CLR_RESET}")
+    return False
+
+def _forward_order_to_provider(service_id: str, link: str, quantity: int):
+    if not SMM_API_URL or not SMM_API_KEY:
+        return None
+    try:
+        resp = http.post(
+            SMM_API_URL,
+            data={
+                "key": SMM_API_KEY,
+                "action": "add",
+                "service": str(service_id),
+                "link": str(link),
+                "quantity": int(quantity),
+            },
+            timeout=20,
+        )
+        if resp.ok:
+            data = resp.json()
+            if isinstance(data, dict) and data.get("order"):
+                return str(data["order"])
+    except Exception as e:
+        logger.warning(f"[Provider Order Forward] {e}")
+    return None
+
+if not os.path.exists(SERVICES_FILE):
+    if not sync_smm_services_from_api():
+        _save(SERVICES_FILE, default_services)
+
 def bal(uid):
     with DATA_LOCK:
-        return round(float(wallets.get(str(uid), 0.0)), 2)
+        return round(float(wallets.get(str(uid), 0.0)), 4)
 
 def add_bal(uid, amt):
     with DATA_LOCK:
-        wallets[str(uid)] = round(bal(uid) + float(amt), 2)
+        wallets[str(uid)] = round(bal(uid) + float(amt), 4)
         _save(WALLETS_FILE, wallets)
 
-def record_order(mid, acc):
+def record_smm_order(mid, svc, link, quantity, total_charge, provider_oid=None):
     with DATA_LOCK:
         mid_str = str(mid)
         orders_db.setdefault(mid_str, [])
-        orders_db[mid_str].insert(0, {
-            "order_id": f"ORD-{int(time.time())}-{len(orders_db[mid_str]) + 1}",
-            "acc_id": acc["id"],
-            "title": acc["title"],
-            "duration": acc.get("duration", "1ខែ"),
-            "price": round(float(acc["price"]), 2),
-            "account_data": acc["data"],
-            "purchased_at": time.strftime("%Y-%m-%d %H:%M:%S")
-        })
+        order_id = f"SMM-{int(time.time())}-{len(orders_db[mid_str]) + 1}"
+        order_obj = {
+            "order_id": order_id,
+            "provider_order_id": provider_oid,
+            "service_id": svc["id"],
+            "platform": svc.get("platform", "facebook"),
+            "title": svc["title"],
+            "link": link,
+            "quantity": int(quantity),
+            "charge": round(float(total_charge), 4),
+            "status": "In progress",
+            "created_at": time.strftime("%Y-%m-%d %H:%M:%S")
+        }
+        orders_db[mid_str].insert(0, order_obj)
         _save(ORDERS_FILE, orders_db)
+        return order_obj
 
 def main_kb():
     kb = ReplyKeyboardMarkup(resize_keyboard=True)
@@ -240,7 +349,7 @@ def main_kb():
 
 def admin_kb():
     kb = ReplyKeyboardMarkup(resize_keyboard=True)
-    kb.row("👥 អ្នកប្រើប្រាស់", "📊 ស្ថិតិ")
+    kb.row("👥 អ្នកប្រើប្រាស់", "📊 ស្ថិតិ", "🔄 Sync SMM")
     return kb
 
 def cancel_kb():
@@ -527,7 +636,7 @@ def _track_user(message):
 
 def _show_welcome(uid, name="User"):
     caption = (
-        f"👋 សួស្តី <b>{name}</b> ស្វាគមន៍មកកាន់ <b>Kairozen</b>!\n"
+        f"👋 សួស្តី <b>{name}</b> ស្វាគមន៍មកកាន់ <b>KhmerSMM</b>!\n"
         f"━━━━━━━━━━━━━━━━━━\n"
         f"💳 ចុច <b>💳 ដាក់ប្រាក់</b> ដើម្បីបញ្ចូលលុយតាម Bakong KHQR (Auto)"
     )
@@ -541,7 +650,7 @@ def cmd_start(message):
     if uid == ADMIN_ID:
         bot.send_message(
             uid,
-            f"🤖 <b>Panel Admin - Kairozen Deposit</b>\n━━━━━━━━━━━━━━━━━━\n🆔 <code>{ADMIN_ID}</code>",
+            f"🤖 <b>Panel Admin - KhmerSMM</b>\n━━━━━━━━━━━━━━━━━━\n🆔 <code>{ADMIN_ID}</code>",
             parse_mode="HTML",
             reply_markup=admin_kb()
         )
@@ -637,6 +746,13 @@ def handle(message):
         return
 
     if uid == ADMIN_ID:
+        if text == "🔄 Sync SMM":
+            ok = sync_smm_services_from_api()
+            cnt = len(_load(SERVICES_FILE, default_services))
+            msg = f"✅ Sync សេវាកម្មបានជោគជ័យ! សរុប: <b>{cnt}</b> សេវាកម្ម" if ok else f"⚠️ មិនទាន់កំណត់ SMM_API_URL / SMM_API_KEY ទេ។ កំពុងប្រើ <b>{cnt}</b> សេវាកម្មក្នុង File"
+            bot.send_message(uid, msg, parse_mode="HTML", reply_markup=admin_kb())
+            return
+
         if text == "👥 អ្នកប្រើប្រាស់":
             with DATA_LOCK:
                 if not users_db and not wallets:
@@ -659,11 +775,15 @@ def handle(message):
                 total_users = max(len(users_db), len(wallets))
                 total_deps  = sum(float(d.get("amount", 0)) for d in store_deps.values() if d.get("status") == "confirmed")
                 total_bal   = sum(float(v) for v in wallets.values())
+                total_orders = sum(len(v) for v in orders_db.values())
+                total_svcs  = len(_load(SERVICES_FILE, default_services))
             bot.send_message(
                 uid,
-                f"📊 <b>ស្ថិតិ</b>\n"
+                f"📊 <b>ស្ថិតិ KhmerSMM</b>\n"
                 f"━━━━━━━━━━━━━━━━━━\n"
                 f"👥 អ្នកប្រើប្រាស់សរុប: <b>{total_users}</b>\n"
+                f"📋 សេវាកម្មសរុប: <b>{total_svcs}</b>\n"
+                f"📦 ការបញ្ជាទិញ SMM សរុប: <b>{total_orders}</b>\n"
                 f"💰 ប្រាក់ដាក់ជោគជ័យសរុប: <b>${total_deps:.2f}</b>\n"
                 f"💳 សាច់ប្រាក់ក្នុងប្រព័ន្ធ: <b>${total_bal:.2f}</b>",
                 parse_mode="HTML",
@@ -671,7 +791,7 @@ def handle(message):
             )
             return
 
-        bot.send_message(uid, "👇 ជ្រើសប៊ូតុង <b>👥 អ្នកប្រើប្រាស់</b> ឬ <b>📊 ស្ថិតិ</b>", parse_mode="HTML", reply_markup=admin_kb())
+        bot.send_message(uid, "👇 ជ្រើសប៊ូតុង <b>👥 អ្នកប្រើប្រាស់</b>, <b>📊 ស្ថិតិ</b> ឬ <b>🔄 Sync SMM</b>", parse_mode="HTML", reply_markup=admin_kb())
         return
 
     if step == "dep_custom":
@@ -720,7 +840,7 @@ def _check_key():
 
 @flask_app.route("/health")
 def health():
-    return jsonify({"status": "running", "bot": "Kairozen Deposit"})
+    return jsonify({"status": "running", "bot": "KhmerSMM Panel"})
 
 @flask_app.route("/status")
 def status():
@@ -752,6 +872,15 @@ def restart():
     threading.Thread(target=_restart, daemon=True).start()
     return jsonify({"status": "restarting"})
 
+@flask_app.route("/api/sync_services", methods=["GET", "POST"])
+def api_sync_services():
+    if not _check_key():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 403
+    mult = float(flask_request.args.get("multiplier") or SMM_PRICE_MULTIPLIER)
+    ok = sync_smm_services_from_api(mult)
+    svcs = _load(SERVICES_FILE, default_services)
+    return jsonify({"ok": ok, "count": len(svcs)})
+
 @flask_app.route("/api/user/<member_id>", methods=["GET"])
 def api_get_user(member_id):
     mid = str(member_id).strip()
@@ -778,67 +907,77 @@ def api_get_orders(member_id):
         user_orders = list(orders_db.get(mid, []))
     return jsonify({"ok": True, "uid": mid, "orders": user_orders})
 
-@flask_app.route("/api/accounts", methods=["GET"])
-def api_get_accounts():
+@flask_app.route("/api/services", methods=["GET"])
+def api_get_services():
     with DATA_LOCK:
-        accs = _load(ACCOUNTS_FILE, default_accounts)
-        available = [
-            {
-                "id": a["id"],
-                "key": a.get("key", a["id"]),
-                "title": a["title"],
-                "price": float(a["price"]),
-                "duration": a.get("duration", "1ខែ"),
-                "category": a.get("category", "ai"),
-                "desc": a["desc"]
-            }
-            for a in accs
-        ]
-    return jsonify({"ok": True, "accounts": available})
+        svcs = _load(SERVICES_FILE, default_services)
+    return jsonify({"ok": True, "services": svcs})
 
-@flask_app.route("/api/buy", methods=["POST"])
-def api_buy_account():
+@flask_app.route("/api/order", methods=["POST"])
+def api_create_smm_order():
     data = flask_request.get_json(silent=True) or {}
     mid = str(data.get("uid", "")).strip()
-    acc_id = str(data.get("acc_id", "")).strip()
-
-    if not mid:
-        return jsonify({"ok": False, "error": "សូមបញ្ចូល Member ID ជាមុនសិន!"}), 400
-    if not acc_id:
-        return jsonify({"ok": False, "error": "មិនមានលេខកូដអីវ៉ាន់ទេ!"}), 400
-
-    with DATA_LOCK:
-        accs = _load(ACCOUNTS_FILE, default_accounts)
-        target_acc = next((a for a in accs if a["id"] == acc_id), None)
-        if not target_acc:
-            return jsonify({"ok": False, "error": "រកមិនឃើញអីវ៉ាន់នេះទេ!"}), 400
-
-        price = round(float(target_acc["price"]), 2)
-        current_bal = bal(mid)
-
-        if current_bal < price:
-            return jsonify({
-                "ok": False,
-                "error": f"ទឹកប្រាក់មិនគ្រប់គ្រាន់! សមតុល្យបច្ចុប្បន្ន ${current_bal:.2f} (ត្រូវការ ${price:.2f})។"
-            }), 400
-
-        wallets[mid] = round(current_bal - price, 2)
-        _save(WALLETS_FILE, wallets)
-
-        record_order(mid, target_acc)
-        new_b = bal(mid)
-        acc_secret = target_acc["data"]
-        acc_title = target_acc["title"]
-        acc_dur = target_acc.get("duration", "1ខែ")
+    service_id = str(data.get("service_id", "")).strip()
+    link = str(data.get("link", "")).strip()
 
     try:
+        quantity = int(data.get("quantity", 0))
+    except Exception:
+        return jsonify({"ok": False, "error": "ចំនួន (Quantity) មិនត្រឹមត្រូវ!"}), 400
+
+    if not mid:
+        return jsonify({"ok": False, "error": "មិនមានលេខកូដសមាជិកទេ!"}), 400
+    if not service_id:
+        return jsonify({"ok": False, "error": "សូមជ្រើសរើសសេវាកម្មជាមុនសិន!"}), 400
+    if not link or len(link) < 5:
+        return jsonify({"ok": False, "error": "សូមបញ្ចូលតំណភ្ជាប់ (Link) ឱ្យបានត្រឹមត្រូវ!"}), 400
+
+    with DATA_LOCK:
+        svcs = _load(SERVICES_FILE, default_services)
+        target_svc = next((s for s in svcs if str(s["id"]) == service_id), None)
+        if not target_svc:
+            return jsonify({"ok": False, "error": "រកមិនឃើញសេវាកម្មនេះទេ!"}), 400
+
+        min_q = int(target_svc.get("min", 10))
+        max_q = int(target_svc.get("max", 100000000))
+        if quantity < min_q or quantity > max_q:
+            return jsonify({
+                "ok": False,
+                "error": f"ចំនួនត្រូវនៅចន្លោះពី {min_q:,} ដល់ {max_q:,}!"
+            }), 400
+
+        rate_per_1k = float(target_svc["rate_per_1k"])
+        total_charge = round((quantity / 1000.0) * rate_per_1k, 4)
+        if total_charge < 0.0001:
+            total_charge = 0.0001
+
+        current_bal = bal(mid)
+        if current_bal < total_charge:
+            return jsonify({
+                "ok": False,
+                "error": f"ទឹកប្រាក់មិនគ្រប់គ្រាន់! សមតុល្យបច្ចុប្បន្ន ${current_bal:.2f} (ត្រូវការ ${total_charge:.2f})។"
+            }), 400
+
+        wallets[mid] = round(current_bal - total_charge, 4)
+        _save(WALLETS_FILE, wallets)
+
+    provider_oid = _forward_order_to_provider(service_id, link, quantity)
+    order_obj = record_smm_order(mid, target_svc, link, quantity, total_charge, provider_oid)
+    new_b = bal(mid)
+
+    try:
+        prov_line = f"🏭 Provider Order: <code>{provider_oid}</code>\n" if provider_oid else ""
         bot.send_message(
             ADMIN_ID,
-            f"🛒 <b>ការលក់អីវ៉ាន់ពីវេបសាយ!</b>\n"
+            f"🚀 <b>ការបញ្ជាទិញ KhmerSMM ថ្មី!</b>\n"
             f"━━━━━━━━━━━━━━━━━━\n"
+            f"🧾 Order ID: <code>{order_obj['order_id']}</code>\n"
+            f"{prov_line}"
             f"🆔 Member: <code>{mid}</code>\n"
-            f"📦 ផលិតផល: <b>{acc_title} ({acc_dur})</b>\n"
-            f"💵 តម្លៃ: <b>${price:.2f}</b>\n"
+            f"📌 សេវាកម្ម: <b>{target_svc['title']}</b>\n"
+            f"🔗 Link: <code>{link}</code>\n"
+            f"🔢 ចំនួន: <b>{quantity:,}</b>\n"
+            f"💵 តម្លៃសរុប: <b>${total_charge:.4f}</b>\n"
             f"💳 សមតុល្យនៅសល់: <b>${new_b:.2f}</b>",
             parse_mode="HTML"
         )
@@ -847,7 +986,7 @@ def api_buy_account():
 
     return jsonify({
         "ok": True,
-        "account_data": acc_secret,
+        "order": order_obj,
         "new_balance": new_b
     })
 
@@ -865,7 +1004,7 @@ def api_create_khqr():
     if amount < 0.10:
         return jsonify({"ok": False, "error": "ចំនួនទឹកប្រាក់ត្រូវចាប់ពី $0.10 ឡើងទៅ!"}), 400
 
-    qr_str = _generate_khqr(mid, amount, f"web_{int(time.time())}")
+    qr_str = _generate_khqr(mid, amount, f"smm_{int(time.time())}")
     if not qr_str:
         return jsonify({"ok": False, "error": "មិនអាចបង្កើត Bakong KHQR បានទេ!"}), 500
 
@@ -889,7 +1028,7 @@ def api_create_khqr():
 
     try:
         admin_txt = (
-            f"🌐 <b>សំណើ Auto Payment ពីវេបសាយ!</b>\n"
+            f"🌐 <b>សំណើ Auto Payment ពី KhmerSMM!</b>\n"
             f"━━━━━━━━━━━━━━━━━━\n"
             f"🆔 Member: <code>{mid}</code>\n"
             f"💰 ចំនួន: <b>${amount:.2f}</b>"
@@ -933,14 +1072,14 @@ def api_check_khqr(dep_id):
 
 def run_flask():
     port = int(os.environ.get("PORT", 5055))
-    logger.info(f"{CLR_CYAN}Control & Store API Server running on port {port}{CLR_RESET}")
+    logger.info(f"{CLR_CYAN}KhmerSMM API Server running on port {port}{CLR_RESET}")
     flask_app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
 
 def print_banner():
     banner = f"""
 {CLR_CYAN}{CLR_BOLD}================================================================
-     {CLR_GREEN}Kairozen Deposit Bot
-     {CLR_YELLOW}Auto Payment Bakong KHQR + Safe Store & Order History
+     {CLR_GREEN}KhmerSMM Panel Bot
+     {CLR_YELLOW}Auto Payment Bakong KHQR + Full SMM Services
      {CLR_WHITE}Compatible: Python 3.10+ (Termux / Pydroid 3 / Render){CLR_CYAN}
 ================================================================{CLR_RESET}
 """
@@ -948,7 +1087,7 @@ def print_banner():
 
 if __name__ == "__main__":
     print_banner()
-    logger.info(f"{CLR_BOLD}{CLR_GREEN}Kairozen Deposit Bot starting...{CLR_RESET}")
+    logger.info(f"{CLR_BOLD}{CLR_GREEN}KhmerSMM Bot starting...{CLR_RESET}")
     threading.Thread(target=run_flask, daemon=True).start()
     time.sleep(2)
     bot.infinity_polling(timeout=20, long_polling_timeout=15)
