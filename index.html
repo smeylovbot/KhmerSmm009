@@ -185,6 +185,23 @@
       background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(2px);
     }
+    @keyframes marqueeScroll {
+      0% {
+        transform: translateX(100%);
+      }
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 24px;
+      animation: marqueeScroll 14s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track {
+      animation-play-state: paused;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -264,6 +281,10 @@
           <button onclick="openMemberModal(); toggleDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-medium transition">
             <span>🔑</span> <span>កូដសមាជិក</span>
           </button>
+          <button onclick="openApiModal(); toggleDrawer(false)" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-emerald-300 hover:bg-white/10 font-bold transition">
+            <span class="flex items-center gap-3"><span>🔌</span> <span>យកAPI</span></span>
+            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold px-1.5 py-0.5 rounded">API</span>
+          </button>
         </nav>
       </div>
 
@@ -276,9 +297,11 @@
   <!-- Main Container -->
   <main class="max-w-3xl mx-auto w-full px-3.5 sm:px-5 py-4 flex-1 space-y-4">
 
-    <!-- Top Promo Ribbon -->
-    <div class="bg-white border border-rose-100 rounded-xl py-2 px-3 text-center shadow-xs">
-      <span id="top-promo-text" class="text-xs sm:text-sm font-bold text-rose-500">Easy Auto Deposit Via KHQR 🤖</span>
+    <!-- Top Promo Ribbon (Scrolling Marquee) -->
+    <div class="marquee-wrap bg-white border border-rose-100 rounded-xl py-2 px-3 shadow-xs overflow-hidden">
+      <div class="marquee-track text-xs sm:text-sm font-bold text-rose-500">
+        អរគុណបងប្អូនដែលបានជួយទិញសេវាកម្ម KhmerSmm ខ្ញុំ ❤️
+      </div>
     </div>
 
     <!-- User Stats Summary Block -->
@@ -729,6 +752,69 @@
     </div>
   </div>
 
+  <!-- Reseller / Partner API Modal -->
+  <div id="api-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
+            <span>🔌 យក API សម្រាប់លក់បន្ត (Reseller API)</span>
+          </h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">ភ្ជាប់ API URL និង API Key ទៅកាន់ Website / Bot របស់អ្នកដើម្បីលក់បន្តសេវាកម្ម KhmerSmm</p>
+        </div>
+        <button onclick="closeApiModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+
+      <!-- API URL -->
+      <div class="space-y-1.5">
+        <label class="block text-xs font-extrabold text-slate-800">API URL</label>
+        <div class="flex gap-2">
+          <input type="text" id="api-url-display" readonly class="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 font-mono text-xs text-slate-800 font-semibold" />
+          <button type="button" onclick="copyTextValue('api-url-display', 'បានចម្លង API URL!')" class="bg-[#1677ff] hover:bg-[#0958d9] text-white px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
+            ចម្លង
+          </button>
+        </div>
+      </div>
+
+      <!-- API Key -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-extrabold text-slate-800">API Key</label>
+          <button type="button" onclick="regenerateApiKey()" class="text-[11px] font-bold text-amber-600 hover:underline">
+            🔄 បង្កើត API Key ថ្មី
+          </button>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="api-key-display" readonly class="flex-1 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 font-mono text-xs text-emerald-800 font-bold" />
+          <button type="button" onclick="copyTextValue('api-key-display', 'បានចម្លង API Key!')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
+            ចម្លង
+          </button>
+        </div>
+      </div>
+
+      <!-- Example Request for Resellers -->
+      <div class="bg-slate-900 text-slate-100 rounded-xl p-3.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-sky-300">គំរូផ្ញើ Order លក់បន្ត (POST)</span>
+          <button type="button" onclick="copySampleSnippet()" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded text-[11px] font-bold">
+            ចម្លងកូដ
+          </button>
+        </div>
+        <pre id="api-sample-code" class="font-mono text-[11px] text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-[11px] text-slate-700 leading-relaxed">
+        💡 <b>ណែនាំសម្រាប់ភ្ញៀវយកទៅលក់បន្ត៖</b> ត្រូវប្រាកដថាគណនីរបស់អ្នកមានសមតុល្យគ្រប់គ្រាន់មុនពេលបញ្ជាទិញតាម API ហើយរក្សា <b>API Key</b> ជាការសម្ងាត់។
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeApiModal()" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold">
+          បិទ
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_URL = window.location.origin.startsWith("http")
       ? window.location.origin
@@ -769,6 +855,23 @@
       return saved;
     }
 
+    function createRandomApiKey() {
+      const arr = new Uint8Array(24);
+      crypto.getRandomValues(arr);
+      const hex = Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
+      return `ksmm_live_${hex}`;
+    }
+
+    function getOrInitApiKey(uid) {
+      const storageKey = `smm_api_key_${uid}`;
+      let key = localStorage.getItem(storageKey);
+      if (!key) {
+        key = createRandomApiKey();
+        localStorage.setItem(storageKey, key);
+      }
+      return key;
+    }
+
     let allServices = [...DEMO_SERVICES];
     let currentPlatform = "all";
     let currentCategory = "all";
@@ -778,23 +881,12 @@
     let orderStatusFilter = "All";
     let myOrders = [];
     let memberId = initMemberId();
+    let userApiKey = getOrInitApiKey(memberId);
     let balance = 0.00;
     let currentDepId = null;
     let qrInterval = null;
     let pollInterval = null;
     let submittingOrder = false;
-
-    const PROMO_BANNERS = [
-      "Easy Auto Deposit Via KHQR 🤖",
-      "Complete Data Protection System 🔐",
-      "Trusted by Thousands ❤️"
-    ];
-    let promoIdx = 0;
-    setInterval(() => {
-      promoIdx = (promoIdx + 1) % PROMO_BANNERS.length;
-      const el = document.getElementById("top-promo-text");
-      if (el) el.innerText = PROMO_BANNERS[promoIdx];
-    }, 3500);
 
     function togglePicker(which) {
       const catMenu = document.getElementById("cat-menu");
@@ -1415,11 +1507,64 @@
       let next = createUniqueMemberCode();
       while (next === memberId) next = createUniqueMemberCode();
       memberId = next;
+      userApiKey = getOrInitApiKey(memberId);
       balance = 0.00;
       myOrders = loadLocalOrders(memberId);
       document.getElementById("member-input").value = memberId;
       updateHeaderUI();
       syncBackend();
+    }
+
+    /* Reseller API Modal Functions */
+    function renderApiModalContent() {
+      const endpointUrl = `${API_URL}/api/v2`;
+      document.getElementById("api-url-display").value = endpointUrl;
+      document.getElementById("api-key-display").value = userApiKey;
+      document.getElementById("api-sample-code").innerText =
+`fetch("${endpointUrl}", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    key: "${userApiKey}",
+    uid: "${memberId}",
+    action: "add",
+    service: 17102,
+    link: "https://www.tiktok.com/@username/video/123456789",
+    quantity: 1000
+  })
+})`;
+    }
+
+    function openApiModal() {
+      userApiKey = getOrInitApiKey(memberId);
+      renderApiModalContent();
+      document.getElementById("api-modal").classList.remove("hidden");
+      document.getElementById("api-modal").classList.add("flex");
+    }
+
+    function closeApiModal() {
+      document.getElementById("api-modal").classList.add("hidden");
+      document.getElementById("api-modal").classList.remove("flex");
+    }
+
+    function copyTextValue(inputId, msg) {
+      const val = document.getElementById(inputId)?.value || "";
+      navigator.clipboard?.writeText(val).catch(() => {});
+      alert("✅ " + msg);
+    }
+
+    function copySampleSnippet() {
+      const code = document.getElementById("api-sample-code")?.innerText || "";
+      navigator.clipboard?.writeText(code).catch(() => {});
+      alert("✅ បានចម្លងកូដគំរូ API!");
+    }
+
+    function regenerateApiKey() {
+      if (!confirm("បង្កើត API Key ថ្មីមែនទេ? Key ចាស់នឹងត្រូវប្ដូរ។")) return;
+      userApiKey = createRandomApiKey();
+      localStorage.setItem(`smm_api_key_${memberId}`, userApiKey);
+      renderApiModalContent();
+      alert("✅ បានបង្កើត API Key ថ្មីរួចរាល់!");
     }
 
     function escapeHtml(str) {
