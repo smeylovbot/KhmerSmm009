@@ -1,225 +1,632 @@
 <!DOCTYPE html>
 <html lang="km">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kairozen Store — ហាងលក់អាខោនស្វ័យប្រវត្តិ</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KHMER SMM — Social Media Marketing in Cambodia</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Kantumruy Pro', sans-serif; background-color: #090d16; color: #f8fafc; }
-    .khqr-card { background: #ffffff; color: #111827; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 45px rgba(0,0,0,0.45); }
-    .khqr-header { background: #e11d48; color: #ffffff; padding: 10px 16px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; letter-spacing: 0.08em; }
-    #qr-canvas-box img, #qr-canvas-box canvas { margin: 0 auto; border-radius: 8px; }
+    :root {
+      --bg-page: #f4f7fb;
+      --brand-blue: #1677ff;
+      --brand-blue-dark: #0958d9;
+    }
+    body {
+      font-family: 'Kantumruy Pro', sans-serif;
+      background-color: var(--bg-page);
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    .soft-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e8eef6;
+    }
+    .plat-tile {
+      background: #ffffff;
+      border: 1.5px solid #dbeafe;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(22, 119, 255, 0.05);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .plat-tile:hover, .plat-tile.active {
+      border-color: var(--brand-blue);
+      background: #eff6ff;
+      color: var(--brand-blue-dark);
+      transform: translateY(-1px);
+    }
+    .plat-img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .khqr-box {
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      max-width: 280px;
+      margin: 0 auto;
+    }
+    .khqr-top {
+      background: #e11d48;
+      color: #ffffff;
+      padding: 10px 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      letter-spacing: 0.08em;
+    }
+    #qr-canvas-box img, #qr-canvas-box canvas {
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+    .drawer-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Navbar -->
-  <nav class="bg-slate-950/90 backdrop-blur border-b border-slate-800 px-4 sm:px-6 py-4 sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-xl">⚡</div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold text-white leading-none">Kairozen Store</h1>
-          <span class="text-[11px] text-cyan-400">Auto Payment Bakong KHQR · 24/7</span>
-        </div>
-      </div>
+  <!-- Top Blue Header Bar -->
+  <header class="bg-[#1677ff] text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button onclick="toggleDrawer(true)" aria-label="Menu" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
 
-      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-        <div class="flex items-center gap-2.5 bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-800">
-          <span class="text-xs text-slate-400">🆔 <b id="u-id" class="text-slate-200">KZ-......</b></span>
-          <span class="text-slate-700">|</span>
-          <span class="text-sm text-emerald-400 font-bold">💰 $<span id="u-bal">0.00</span></span>
-        </div>
-        <a href="https://t.me/KhmerSmm005" target="_blank" rel="noopener noreferrer" class="bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.66-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.49 1.02-.74 3.98-1.73 6.64-2.88 7.97-3.44 3.8-1.58 4.59-1.86 5.1-1.87.11 0 .37.03.54.17.14.12.18.28.2.4-.01.06.01.24 0 .38z"/></svg>
-          <span>Admin</span>
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <button onclick="switchTab('services')" title="សេវាកម្ម" class="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow hover:scale-105 transition overflow-hidden p-1.5">
+          <img src="./youtube.png" alt="Services" onerror="this.style.display='none'" class="w-full h-full object-contain" />
+        </button>
+
+        <button onclick="switchTab('add_funds')" title="ដាក់ប្រាក់" class="w-9 h-9 rounded-full bg-amber-400 text-slate-900 font-extrabold text-base flex items-center justify-center shadow hover:scale-105 transition">
+          $
+        </button>
+
+        <a href="https://t.me/KhmerSmm005" target="_blank" rel="noopener noreferrer" title="ជំនួយការ" class="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shadow hover:scale-105 transition">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h3c1.66 0 3-1.34 3-3v-7a9 9 0 0 0-9-9z"/></svg>
         </a>
-        <button onclick="openMyOrdersModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
-          📦 អីវ៉ាន់របស់ខ្ញុំ (<span id="my-orders-count">0</span>)
-        </button>
-        <button onclick="openTopupModal()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2 rounded-xl text-sm font-bold transition shadow-lg shadow-cyan-500/20">
-          + ដាក់ប្រាក់
-        </button>
-        <button onclick="openMemberModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
-          កូដសមាជិក
+
+        <button onclick="openMemberModal()" title="គណនីសមាជិក" class="w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shadow hover:scale-105 transition">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
         </button>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <!-- Main Content -->
-  <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-7 flex-1">
-    <div class="bg-gradient-to-r from-cyan-950/60 via-slate-900 to-slate-900 border border-cyan-800/40 rounded-2xl p-6 mb-7">
-      <h2 class="text-xl sm:text-2xl font-bold mb-1.5 text-white">ទិញអាខោន Premium ដោយស្វ័យប្រវត្តិ 24/7</h2>
-      <p class="text-slate-300 text-sm">ស្កេន Bakong KHQR ដើម្បីដាក់ប្រាក់ស្វ័យប្រវត្តិ (Auto Payment) រួចទិញអីវ៉ាន់ភ្លាមៗ និងរក្សាទុកក្នុង «អីវ៉ាន់របស់ខ្ញុំ» មិនបាត់ឡើយ។</p>
+  <!-- Slide-out Drawer Menu -->
+  <div id="drawer-overlay" onclick="toggleDrawer(false)" class="fixed inset-0 z-50 hidden drawer-backdrop">
+    <aside onclick="event.stopPropagation()" class="w-72 max-w-[82vw] h-full bg-[#0b1736] text-white flex flex-col justify-between shadow-2xl overflow-y-auto">
+      <div>
+        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-rose-500 flex items-center justify-center font-black text-sm shadow">KS</div>
+            <div>
+              <div class="font-extrabold text-sm tracking-wide">KHMER SMM</div>
+              <div class="text-[10px] text-sky-300 leading-tight">Social Media Marketing in Cambodia</div>
+            </div>
+          </div>
+          <button onclick="toggleDrawer(false)" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold flex items-center justify-center">&times;</button>
+        </div>
+
+        <div class="m-3.5 rounded-2xl bg-gradient-to-br from-[#1d4ed8] to-[#1e3a8a] p-4 relative overflow-hidden border border-white/15">
+          <span class="absolute top-2.5 right-2.5 bg-rose-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded shadow">NEW</span>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-amber-300 text-slate-900 font-black flex items-center justify-center text-lg shrink-0">👤</div>
+            <div class="min-w-0">
+              <div class="text-xs text-sky-200 font-semibold">Balance: <b class="text-white">$<span id="drawer-bal">0.00</span></b></div>
+              <div id="drawer-uid" class="text-xs text-amber-300 font-mono truncate mt-0.5">User: SMM-......</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="px-3 space-y-1 text-sm">
+          <button onclick="switchTab('new_order'); toggleDrawer(false)" id="nav-new_order" class="drawer-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#1677ff] text-white font-bold transition">
+            <span>🛒</span> <span>New order</span>
+          </button>
+          <button onclick="switchTab('my_orders'); toggleDrawer(false)" id="nav-my_orders" class="drawer-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-medium transition">
+            <span>📦</span> <span>My Orders</span>
+          </button>
+          <button onclick="switchTab('add_funds'); toggleDrawer(false)" id="nav-add_funds" class="drawer-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-medium transition">
+            <span>💳</span> <span>Add funds</span>
+          </button>
+          <button onclick="switchTab('services'); toggleDrawer(false)" id="nav-services" class="drawer-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-medium transition">
+            <span>📋</span> <span>Services</span>
+          </button>
+          <a href="https://t.me/KhmerSmm005" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-medium transition">
+            <span class="flex items-center gap-3"><span>🎫</span> <span>Tickets</span></span>
+            <span class="bg-amber-500 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded">1</span>
+          </a>
+          <button onclick="openMemberModal(); toggleDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-medium transition">
+            <span>🔑</span> <span>កូដសមាជិក</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-white/10 text-[11px] text-slate-400 text-center">
+        KhmerSMM Auto Payment · 24/7
+      </div>
+    </aside>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-3xl mx-auto w-full px-3.5 sm:px-5 py-4 flex-1 space-y-4">
+
+    <!-- Top Promo Ribbon -->
+    <div class="bg-white border border-rose-100 rounded-xl py-2 px-3 text-center shadow-xs">
+      <span id="top-promo-text" class="text-xs sm:text-sm font-bold text-rose-500">Easy Auto Deposit Via KHQR 🤖</span>
     </div>
 
-    <!-- Filter Buttons -->
-    <div class="flex flex-wrap items-center gap-2 mb-6">
-      <button onclick="filterCategory('all')" data-cat="all" class="cat-btn bg-cyan-500 text-slate-950 px-4 py-1.5 rounded-full text-xs font-bold transition">ទាំងអស់ (7)</button>
-      <button onclick="filterCategory('ai')" data-cat="ai" class="cat-btn bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-4 py-1.5 rounded-full text-xs font-semibold transition">AI Tools</button>
-      <button onclick="filterCategory('design')" data-cat="design" class="cat-btn bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-4 py-1.5 rounded-full text-xs font-semibold transition">Design & Video</button>
-      <button onclick="filterCategory('vpn')" data-cat="vpn" class="cat-btn bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-4 py-1.5 rounded-full text-xs font-semibold transition">VPN</button>
-      <button onclick="filterCategory('media')" data-cat="media" class="cat-btn bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-4 py-1.5 rounded-full text-xs font-semibold transition">Streaming</button>
+    <!-- User Stats Summary Block -->
+    <div class="soft-card p-4 text-center space-y-1">
+      <div class="text-xs text-slate-600">You are currently on: <b id="current-page-label" class="text-[#1677ff] font-bold">New order</b></div>
+      <div class="text-xs text-slate-700">Panel Orders: <b class="text-slate-900">4053153</b></div>
+      <div class="text-xs text-slate-700">My Orders: <b id="stat-my-orders" class="text-[#1677ff]">0</b></div>
+      <div class="text-xs text-slate-700">Total Spend: <b class="text-rose-500">$<span id="stat-total-spend">0.00</span></b></div>
+      <div class="text-xs sm:text-sm text-slate-800 pt-0.5">
+        Welcome <b id="u-id" class="text-[#1677ff]">SMM-......</b> Your Balance is:
+        <span class="block sm:inline text-[#1677ff] font-extrabold text-sm">$<span id="u-bal">0.00</span></span>
+      </div>
     </div>
 
-    <!-- Accounts Grid -->
-    <div id="accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    <!-- ===================================================== -->
+    <!-- VIEW 1: NEW ORDER                                     -->
+    <!-- ===================================================== -->
+    <section id="view-new_order" class="space-y-4">
+      <!-- Quick Platform Tiles Grid with Real Uploaded Images -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="selectPlatform('all')" data-plat="all" class="plat-tile active">
+          <span class="w-5 h-5 rounded-md bg-blue-600 text-white text-xs flex items-center justify-center font-bold">☰</span>
+          <span>Everythings</span>
+        </button>
+
+        <button type="button" onclick="selectPlatform('tiktok')" data-plat="tiktok" class="plat-tile">
+          <img src="./tiktok.png" alt="TikTok" onerror="this.style.display='none'" class="plat-img" />
+          <span>TikTok</span>
+        </button>
+
+        <button type="button" onclick="selectPlatform('facebook')" data-plat="facebook" class="plat-tile">
+          <img src="./facebook.png" alt="Facebook" onerror="this.style.display='none'" class="plat-img" />
+          <span>Facebook</span>
+        </button>
+
+        <button type="button" onclick="selectPlatform('facebook_live')" data-plat="facebook_live" class="plat-tile">
+          <img src="./fb_live.png" alt="Facebook Live" onerror="this.style.display='none'" class="plat-img" />
+          <span>Facebook Live</span>
+        </button>
+
+        <button type="button" onclick="selectPlatform('youtube')" data-plat="youtube" class="plat-tile">
+          <img src="./youtube.png" alt="YouTube" onerror="this.style.display='none'" class="plat-img" />
+          <span>YouTube</span>
+        </button>
+
+        <button type="button" onclick="selectPlatform('telegram')" data-plat="telegram" class="plat-tile">
+          <img src="./telegram.png" alt="Telegram" onerror="this.style.display='none'" class="plat-img" />
+          <span>Telegram</span>
+        </button>
+
+        <button type="button" onclick="selectPlatform('instagram')" data-plat="instagram" class="plat-tile">
+          <img src="./instagram.png" alt="Instagram" onerror="this.style.display='none'" class="plat-img" />
+          <span>Instagram</span>
+        </button>
+
+        <button type="button" onclick="selectPlatform('website_traffic')" data-plat="website_traffic" class="plat-tile">
+          <span class="w-5 h-5 rounded-full bg-sky-500 text-white text-xs flex items-center justify-center font-bold">🌐</span>
+          <span>Website Traffic</span>
+        </button>
+      </div>
+
+      <!-- New Order / Mass Order Switcher -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="setOrderMode('single')" id="mode-single-btn" class="bg-[#1677ff] text-white font-bold py-2.5 rounded-xl text-sm shadow flex items-center justify-center gap-1.5">
+          <span>🛒</span> <span>New Order</span>
+        </button>
+        <button type="button" onclick="setOrderMode('mass')" id="mode-mass-btn" class="bg-white text-slate-700 border border-slate-200 font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5 hover:bg-slate-50">
+          <span>★</span> <span>Mass order</span>
+        </button>
+      </div>
+
+      <!-- Order Form Card -->
+      <div class="soft-card p-4 sm:p-5 space-y-4">
+        <div>
+          <div class="relative">
+            <input type="text" id="service-search" oninput="filterServicesBySearch()" placeholder="Search" class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#1677ff]" />
+            <span class="absolute left-3 top-3 text-slate-400 text-sm">🔍</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="category-select" class="flex items-center gap-1.5 text-xs font-bold text-slate-800 mb-1.5">
+            <span class="text-amber-500">❖</span> <span>Category</span>
+          </label>
+          <select id="category-select" onchange="onCategoryChange()" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 font-medium focus:outline-none focus:border-[#1677ff]"></select>
+        </div>
+
+        <div>
+          <label for="service-select" class="flex items-center gap-1.5 text-xs font-bold text-slate-800 mb-1.5">
+            <span class="text-[#1677ff]">❖</span> <span>Service</span>
+          </label>
+          <select id="service-select" onchange="onServiceChange()" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 font-medium focus:outline-none focus:border-[#1677ff]"></select>
+        </div>
+
+        <div id="single-order-fields" class="space-y-4">
+          <div>
+            <label for="order-link" class="block text-xs font-bold text-slate-800 mb-1.5">Link</label>
+            <input type="url" id="order-link" placeholder="https://..." class="w-full bg-[#f8fafc] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#1677ff]" />
+          </div>
+
+          <div>
+            <label for="order-qty" class="block text-xs font-bold text-slate-800 mb-1.5">Quantity</label>
+            <input type="number" id="order-qty" value="1000" min="1" oninput="recalcTotal()" class="w-full bg-[#f8fafc] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 font-semibold focus:outline-none focus:border-[#1677ff]" />
+            <div id="qty-limits" class="text-[11px] text-slate-500 mt-1">Min: 100 - Max: 100,000</div>
+          </div>
+
+          <div>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-800 mb-1.5">
+              <span>Average time</span>
+              <span class="w-4 h-4 rounded-full bg-slate-800 text-white text-[10px] inline-flex items-center justify-center">i</span>
+            </label>
+            <div id="avg-time-box" class="w-full bg-[#f1f5f9] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-700 font-medium">30 minutes</div>
+          </div>
+
+          <div>
+            <label for="order-charge" class="block text-xs font-bold text-slate-800 mb-1.5">Charge</label>
+            <input type="text" id="order-charge" readonly value="$0.00" class="w-full bg-[#f1f5f9] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-[#1677ff] font-extrabold" />
+          </div>
+        </div>
+
+        <div id="mass-order-fields" class="hidden space-y-3">
+          <label for="mass-order-text" class="block text-xs font-bold text-slate-800">Mass Order (ទម្រង់: Link | Quantity ក្នុងមួយជួរ)</label>
+          <textarea id="mass-order-text" rows="5" placeholder="https://www.tiktok.com/@user/video/123 | 1000&#10;https://www.facebook.com/page | 500" class="w-full bg-[#f8fafc] border border-slate-200 rounded-xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#1677ff]"></textarea>
+        </div>
+
+        <button type="button" onclick="submitOrder()" class="w-full bg-[#1677ff] hover:bg-[#0958d9] text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
+          Submit
+        </button>
+
+        <!-- Service Details Box -->
+        <div class="pt-2 border-t border-slate-100 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="bg-[#1677ff] text-white text-xs font-bold px-3 py-1.5 rounded-lg">? Service details</span>
+            <input type="text" id="detail-quick-search" oninput="filterServicesBySearch(this.value)" placeholder="Search Fo..." class="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-[#1677ff]" />
+          </div>
+
+          <div class="bg-[#f8fafc] border border-slate-200/80 rounded-xl p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="font-bold text-slate-800 mb-1">Example Link</div>
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-500 text-white flex items-center justify-center">🔗</span>
+                <span id="detail-example-link" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 flex-1 text-slate-600 truncate">-</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold text-slate-800 mb-1">Start Time</div>
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-[#1677ff] text-white flex items-center justify-center">⏱</span>
+                <span id="detail-start-time" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 flex-1 text-slate-700 font-semibold">Instant</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold text-slate-800 mb-1">Speed</div>
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-violet-600 text-white flex items-center justify-center">⚡</span>
+                <span id="detail-speed" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 flex-1 text-slate-700 font-semibold">10K/day</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold text-slate-800 mb-1">Guarantee</div>
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center">♻</span>
+                <span id="detail-guarantee" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 flex-1 text-slate-700 font-semibold">30 Days Refill</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold text-slate-800 mb-1">Avarage Time</div>
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-[#1677ff] text-white flex items-center justify-center">🕒</span>
+                <span id="detail-avg-time" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 flex-1 text-slate-700 font-semibold">30 minutes</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold text-slate-800 mb-1">More Details</div>
+              <div id="detail-more" class="bg-white border border-slate-200 rounded-xl p-3 text-slate-700 leading-relaxed whitespace-pre-line">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 2: MY ORDERS                                     -->
+    <!-- ===================================================== -->
+    <section id="view-my_orders" class="hidden space-y-3.5">
+      <div class="soft-card p-4 space-y-3">
+        <div class="relative">
+          <input type="text" id="orders-search" oninput="renderOrdersTable()" placeholder="Search Order ID or Link..." class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-[#1677ff]" />
+          <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
+        </div>
+
+        <div id="order-status-pills" class="flex flex-wrap gap-2">
+          <button onclick="setOrderStatusFilter('All')" data-st="All" class="st-pill bg-[#1677ff] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold">☰ All</button>
+          <button onclick="setOrderStatusFilter('Pending')" data-st="Pending" class="st-pill bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold">⏳ Pending</button>
+          <button onclick="setOrderStatusFilter('In progress')" data-st="In progress" class="st-pill bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold">↻ In progress</button>
+          <button onclick="setOrderStatusFilter('Completed')" data-st="Completed" class="st-pill bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold">✓ Completed</button>
+          <button onclick="setOrderStatusFilter('Partial')" data-st="Partial" class="st-pill bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold">✓ Partial</button>
+          <button onclick="setOrderStatusFilter('Processing')" data-st="Processing" class="st-pill bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold">📈 Processing</button>
+          <button onclick="setOrderStatusFilter('Canceled')" data-st="Canceled" class="st-pill bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold">✕ Canceled</button>
+        </div>
+      </div>
+
+      <div class="soft-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold">
+                <th class="py-3 px-3">ID</th>
+                <th class="py-3 px-3">Date</th>
+                <th class="py-3 px-3">Link</th>
+                <th class="py-3 px-3">Charge</th>
+                <th class="py-3 px-3">Quantity</th>
+                <th class="py-3 px-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 3: ADD FUNDS / KHQR                              -->
+    <!-- ===================================================== -->
+    <section id="view-add_funds" class="hidden space-y-4">
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="switchTab('add_funds')" class="bg-[#1677ff] text-white font-bold py-2.5 rounded-xl text-sm shadow">💳 Add Fund</button>
+        <button onclick="switchTab('my_orders')" class="bg-white text-slate-700 border border-slate-200 font-bold py-2.5 rounded-xl text-sm hover:bg-slate-50">🕒 Fund History</button>
+      </div>
+
+      <div class="soft-card p-4 sm:p-5 space-y-4">
+        <div class="rounded-2xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-700 text-white p-4 text-center shadow">
+          <div class="font-extrabold text-sm sm:text-base">ត្រួត ចាយលុយ ស្វ័យប្រវត្តិ 24/7</div>
+          <div class="text-xs text-sky-100 mt-1">ដាក់កំប៉ុងលុយភ្លាមៗ តាមរយៈ KHQR ប្រើប្រាស់បាន ធានាថា ក្រុមការងារ និងរហ័សទាន់ចិត្ត</div>
+          <div class="mt-2 inline-block bg-amber-300 text-slate-950 text-[11px] font-extrabold px-3 py-1 rounded-full">
+            Scan Bakong KHQR · Auto Credit
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <label for="topup-amount" class="block text-xs font-bold text-slate-700">Enter amount (e.g. 5, 10, 40, 100)</label>
+          <input type="number" id="topup-amount" step="0.01" min="0.10" placeholder="Enter amount (e.g. 3, 5, 10, 50)" oninput="clearPresetSelection()" class="w-full bg-[#f8fafc] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-[#1677ff]" />
+          <button type="button" onclick="generateQR()" class="w-full bg-[#1677ff] hover:bg-[#0958d9] text-white font-bold py-2.5 rounded-xl text-sm shadow transition">
+            Submit
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" onclick="selectPresetAmount(3)" class="preset-amt relative bg-[#1677ff] hover:bg-[#0958d9] text-white font-extrabold py-2.5 rounded-xl text-sm shadow transition">$3</button>
+          <button type="button" onclick="selectPresetAmount(5)" class="preset-amt relative bg-[#1677ff] hover:bg-[#0958d9] text-white font-extrabold py-2.5 rounded-xl text-sm shadow transition">$5</button>
+          <button type="button" onclick="selectPresetAmount(15)" class="preset-amt relative bg-[#1677ff] hover:bg-[#0958d9] text-white font-extrabold py-2.5 rounded-xl text-sm shadow transition">
+            $15 <span class="absolute -top-2 right-1.5 bg-rose-500 text-white text-[10px] px-1.5 rounded-full">+3%</span>
+          </button>
+          <button type="button" onclick="selectPresetAmount(30)" class="preset-amt relative bg-[#1677ff] hover:bg-[#0958d9] text-white font-extrabold py-2.5 rounded-xl text-sm shadow transition">
+            $30 <span class="absolute -top-2 right-1.5 bg-rose-500 text-white text-[10px] px-1.5 rounded-full">+3%</span>
+          </button>
+          <button type="button" onclick="selectPresetAmount(50)" class="preset-amt relative bg-[#1677ff] hover:bg-[#0958d9] text-white font-extrabold py-2.5 rounded-xl text-sm shadow transition">
+            $50 <span class="absolute -top-2 right-1.5 bg-rose-500 text-white text-[10px] px-1.5 rounded-full">+5%</span>
+          </button>
+          <button type="button" onclick="selectPresetAmount(100)" class="preset-amt relative bg-[#1677ff] hover:bg-[#0958d9] text-white font-extrabold py-2.5 rounded-xl text-sm shadow transition">
+            $100 <span class="absolute -top-2 right-1.5 bg-rose-500 text-white text-[10px] px-1.5 rounded-full">+5%</span>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+          បើកធនាគារ Mobile Banking App (ABA, ACLEDA, Bakong, Wing...) ស្កេន QR ខាងក្រោម ដើម្បីបញ្ចូលលុយចូលគណនី <b id="topup-member-label" class="text-[#1677ff]">SMM-......</b> ស្វ័យប្រវត្តិ។
+        </p>
+
+        <div id="qr-result-section" class="hidden pt-2 space-y-3">
+          <div class="khqr-box">
+            <div class="khqr-top">
+              <span>KHQR</span>
+              <span class="text-xs bg-white/20 px-2 py-0.5 rounded">USD</span>
+            </div>
+            <div class="p-4 text-center">
+              <div class="text-xs font-bold text-slate-700">KhmerSmm Panel</div>
+              <div id="qr-amt-display" class="text-xl font-black text-slate-900 my-1">$0.00</div>
+              <div class="text-[11px] text-slate-500 mb-3">⏱ ផុតកំណត់ក្នុង <span id="qr-timer" class="font-bold text-rose-600">05:00</span></div>
+              <div id="qr-canvas-box" class="min-h-[175px] flex items-center justify-center"></div>
+              <div class="text-xs font-bold text-slate-700 mt-3">Scan to Pay</div>
+              <div id="qr-status-msg" class="text-[11px] text-slate-500 mt-1">🔄 កំពុងរង់ចាំការទូទាត់ស្វ័យប្រវត្តិ (Auto)...</div>
+            </div>
+          </div>
+
+          <div class="max-w-[280px] mx-auto grid grid-cols-2 gap-2">
+            <button type="button" onclick="downloadQR()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 rounded-xl text-xs transition">
+              ⬇ Download QR
+            </button>
+            <button type="button" onclick="checkPaymentOnceNow()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 rounded-xl text-xs transition">
+              ⚡ ឆែកប្រាក់ឥឡូវ
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 4: SERVICES DIRECTORY                            -->
+    <!-- ===================================================== -->
+    <section id="view-services" class="hidden space-y-4">
+      <div class="soft-card p-4 space-y-3.5">
+        <div class="grid grid-cols-5 gap-2 text-center">
+          <button onclick="selectPlatform('youtube')" class="p-2.5 rounded-xl border border-slate-100 hover:border-rose-400 bg-slate-50/60 flex items-center justify-center">
+            <img src="./youtube.png" alt="YouTube" onerror="this.style.display='none'" class="w-6 h-6 object-contain" />
+          </button>
+          <button onclick="selectPlatform('facebook')" class="p-2.5 rounded-xl border border-slate-100 hover:border-blue-400 bg-slate-50/60 flex items-center justify-center">
+            <img src="./facebook.png" alt="Facebook" onerror="this.style.display='none'" class="w-6 h-6 object-contain" />
+          </button>
+          <button onclick="selectPlatform('tiktok')" class="p-2.5 rounded-xl border border-slate-100 hover:border-slate-400 bg-slate-50/60 flex items-center justify-center">
+            <img src="./tiktok.png" alt="TikTok" onerror="this.style.display='none'" class="w-6 h-6 object-contain" />
+          </button>
+          <button onclick="selectPlatform('instagram')" class="p-2.5 rounded-xl border border-slate-100 hover:border-pink-400 bg-slate-50/60 flex items-center justify-center">
+            <img src="./instagram.png" alt="Instagram" onerror="this.style.display='none'" class="w-6 h-6 object-contain" />
+          </button>
+          <button onclick="selectPlatform('telegram')" class="p-2.5 rounded-xl border border-slate-100 hover:border-sky-400 bg-slate-50/60 flex items-center justify-center">
+            <img src="./telegram.png" alt="Telegram" onerror="this.style.display='none'" class="w-6 h-6 object-contain" />
+          </button>
+          <button onclick="selectPlatform('facebook_live')" class="p-2.5 rounded-xl border border-slate-100 hover:border-rose-400 bg-slate-50/60 flex items-center justify-center">
+            <img src="./fb_live.png" alt="FB Live" onerror="this.style.display='none'" class="w-6 h-6 object-contain" />
+          </button>
+          <button onclick="selectPlatform('website_traffic')" class="p-2.5 rounded-xl border border-slate-100 hover:border-blue-400 bg-slate-50/60 flex items-center justify-center text-lg">🌐</button>
+          <button onclick="selectPlatform('all')" class="p-2.5 rounded-xl border border-slate-100 hover:border-amber-400 bg-slate-50/60 flex items-center justify-center text-sm font-black text-blue-600">G</button>
+          <button onclick="selectPlatform('all')" class="p-2.5 rounded-xl border border-slate-100 hover:border-sky-400 bg-slate-50/60 flex items-center justify-center text-sm font-black text-sky-500">𝕏</button>
+          <button onclick="selectPlatform('all')" class="p-2.5 rounded-xl border border-slate-100 hover:border-slate-400 bg-slate-50/60 flex items-center justify-center text-sm font-black">@</button>
+        </div>
+
+        <select id="services-view-cat" onchange="renderServicesTable()" class="w-full bg-[#1677ff] text-white font-bold rounded-xl px-4 py-2.5 text-sm focus:outline-none">
+          <option value="all">▼ Filter By Category (All)</option>
+          <option value="facebook">Facebook</option>
+          <option value="tiktok">TikTok</option>
+          <option value="instagram">Instagram</option>
+          <option value="youtube">YouTube</option>
+          <option value="telegram">Telegram</option>
+        </select>
+
+        <div class="w-full bg-[#1677ff] text-white font-bold rounded-xl px-4 py-2 text-center text-sm">
+          USD $
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="services-table-search" oninput="renderServicesTable()" placeholder="Search" class="flex-1 bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-[#1677ff]" />
+          <button onclick="renderServicesTable()" class="bg-[#1677ff] text-white px-4 rounded-xl font-bold">🔍</button>
+        </div>
+      </div>
+
+      <div class="soft-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold">
+                <th class="py-3 px-3">ID</th>
+                <th class="py-3 px-3">Service</th>
+                <th class="py-3 px-3">Rate / 1K</th>
+                <th class="py-3 px-3">Min / Max</th>
+                <th class="py-3 px-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="services-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Member Modal -->
-  <div id="member-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6">
-      <h3 class="text-lg font-bold mb-1.5">លេខកូដគណនីសមាជិកផ្ទាល់ខ្លួន</h3>
-      <p class="text-xs text-slate-400 mb-4">លេខកូដនេះត្រូវបានបង្កើតដោយស្វ័យប្រវត្តិមិនឱ្យដូចគ្នា និងការពារការបន្លំគណនីអ្នកដទៃ។</p>
-      <div class="flex gap-2 mb-4">
-        <input type="text" id="member-input" readonly class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-cyan-300 font-mono font-bold focus:outline-none select-all">
-        <button onclick="copyMemberCode()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">ចម្លង</button>
-      </div>
-      <div class="flex items-center justify-between gap-2">
-        <button onclick="generateNewUniqueMember()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 px-3.5 py-2 rounded-xl text-xs font-bold transition">
-          🎲 បង្កើតកូដថ្មី
-        </button>
-        <div class="flex gap-2">
-          <button onclick="closeMemberModal()" class="px-4 py-2 text-sm text-slate-400 hover:text-white">បិទ</button>
-          <button onclick="closeMemberModal()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-5 py-2 rounded-xl text-sm font-bold">យល់ព្រម</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Floating Support Chat Bubble -->
+  <a href="https://t.me/KhmerSmm005" target="_blank" rel="noopener noreferrer" aria-label="Chat Support" class="fixed bottom-5 right-5 z-30 w-12 h-12 rounded-full bg-[#1677ff] hover:bg-[#0958d9] text-white shadow-xl flex items-center justify-center text-xl transition hover:scale-105">
+    💬
+  </a>
 
-  <!-- My Orders Modal -->
-  <div id="orders-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 z-50 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 my-auto">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-bold text-white">📦 អីវ៉ាន់របស់ខ្ញុំ (<span id="orders-modal-uid" class="text-cyan-400">KZ-......</span>)</h3>
-        <button onclick="closeMyOrdersModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+  <!-- Member Code Modal -->
+  <div id="member-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-slate-900">លេខកូដគណនីសមាជិក</h3>
+        <button onclick="closeMemberModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
       </div>
-      <p class="text-xs text-slate-400 mb-4">បង្ហាញតែអីវ៉ាន់ដែលគណនីរបស់អ្នកបានទិញប៉ុណ្ណោះ (អ្នកផ្សេងមិនអាចឃើញបានទេ)។</p>
-      <div id="orders-list-box" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
-    </div>
-  </div>
-
-  <!-- Top-Up Modal with Bakong KHQR Auto Payment -->
-  <div id="topup-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 z-50 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 my-auto">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-bold text-white">💳 ដាក់ប្រាក់ស្វ័យប្រវត្តិ (Auto KHQR)</h3>
-        <button onclick="closeTopupModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      <p class="text-xs text-slate-500">ប្រើលេខកូដនេះដើម្បីរក្សាសមតុល្យ និងប្រវត្តិបញ្ជាទិញរបស់អ្នក។</p>
+      <div class="flex gap-2">
+        <input type="text" id="member-input" readonly class="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 font-mono font-bold text-sm text-[#1677ff]" />
+        <button onclick="copyMemberCode()" class="bg-[#1677ff] text-white px-3.5 py-2 rounded-xl text-xs font-bold">ចម្លង</button>
       </div>
-      <p class="text-xs text-slate-400 mb-4">កំណត់ចំនួនទឹកប្រាក់ (USD) រួចចុច <b class="text-cyan-300">បង្កើត QR</b> ដើម្បីទទួល Bakong KHQR សម្រាប់គណនី <b id="topup-member-label" class="text-cyan-400">KZ-......</b>។</p>
-
-      <div class="grid grid-cols-4 gap-2 mb-3">
-        <button onclick="selectPresetAmount(3)" class="preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition">$3.00</button>
-        <button onclick="selectPresetAmount(5)" class="preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition">$5.00</button>
-        <button onclick="selectPresetAmount(10)" class="preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition">$10.00</button>
-        <button onclick="selectPresetAmount(20)" class="preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition">$20.00</button>
+      <div class="flex items-center justify-between pt-1">
+        <button onclick="generateNewUniqueMember()" class="text-xs font-bold text-amber-600 hover:underline">🎲 បង្កើតកូដថ្មី</button>
+        <button onclick="closeMemberModal()" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold">យល់ព្រម</button>
       </div>
-
-      <div class="flex gap-2 mb-4">
-        <input type="number" id="topup-amount" step="0.01" min="0.10" placeholder="បញ្ចូលចំនួន $ (ចាប់ពី 0.10)" oninput="clearPresetSelection()" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
-        <button onclick="generateQR()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold transition">បង្កើត QR</button>
-      </div>
-
-      <!-- Hidden until user sets amount and clicks បង្កើត QR -->
-      <div id="qr-result-section" class="hidden">
-        <div class="khqr-card max-w-[270px] mx-auto mb-4">
-          <div class="khqr-header">
-            <span class="text-sm tracking-wider">KHQR</span>
-            <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded">USD</span>
-          </div>
-          <div class="p-4 text-center">
-            <div class="text-xs font-bold text-gray-800">KhmerSmm</div>
-            <div id="qr-amt-display" class="text-xl font-extrabold text-gray-900 mt-0.5">$0.00</div>
-            <div class="text-[11px] text-gray-500 mb-3">⏱ ផុតកំណត់ក្នុង <span id="qr-timer" class="font-bold text-rose-600">05:00</span></div>
-            <div id="qr-canvas-box" class="flex items-center justify-center min-h-[176px]"></div>
-            <div id="qr-status-msg" class="text-[11px] text-gray-500 mt-3">🔄 កំពុងរង់ចាំការទូទាត់ស្វ័យប្រវត្តិ (Auto)...</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="downloadQR()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2.5 rounded-xl text-xs font-semibold transition">
-            ⬇️ រក្សាទុក QR
-          </button>
-          <button onclick="checkPaymentOnceNow()" class="bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 py-2.5 rounded-xl text-xs font-bold transition">
-            ⚡ ឆែកការបង់ប្រាក់ឥឡូវ
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Purchase Success Modal -->
-  <div id="result-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-md w-full p-6 text-center">
-      <div class="text-4xl mb-2">🎉</div>
-      <h3 class="text-lg font-bold text-emerald-400 mb-1.5">ទិញអីវ៉ាន់បានជោគជ័យ!</h3>
-      <p class="text-xs text-slate-400 mb-3">អីវ៉ាន់ត្រូវបានរក្សាទុកក្នុង «អីវ៉ាន់របស់ខ្ញុំ» រួចរាល់ (មិនបាត់ឡើយ)៖</p>
-      <div id="acc-secret" class="bg-slate-950 border border-slate-800 p-3.5 rounded-xl font-mono text-xs sm:text-sm text-cyan-300 select-all mb-4 break-all"></div>
-      <button onclick="closeResultModal()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-2.5 rounded-xl text-sm font-bold transition">រួចរាល់</button>
     </div>
   </div>
 
   <script>
-    const API_URL = window.location.origin.startsWith("http") ? window.location.origin : "https://khmersmm-tk4x.onrender.com";
+    const API_URL = window.location.origin.startsWith("http")
+      ? window.location.origin
+      : "https://khmersmm-tk4x.onrender.com";
 
-    const ICONS = {
-      chatgpt_pro: `<img src="./chatgpt.png" alt="ChatGPT Pro" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
-      surfshark_vpn: `<img src="./surfshark.png" alt="VPN Surfshark" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
-      super_grok: `<img src="./grok.png" alt="Supper Grok" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
-      youtube_premium: `<img src="./youtube.png" alt="YouTube Premium" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
-      canva_pro: `<img src="./canva.png" alt="Canva Pro" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
-      gemini_pro: `<img src="./gemini.png" alt="Gemini Pro" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
-      capcut_pro: `<img src="./capcut.png" alt="CapCut Pro" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`
-    };
-
-    const DEMO_ACCOUNTS = [
-      { id: "acc_chatgpt_pro_1", key: "chatgpt_pro", title: "ChatGPT Pro", price: 10.00, duration: "1ខែ", category: "ai", desc: "គណនី ChatGPT Pro កម្រិតខ្ពស់ សម្រាប់ការងារ AI និង Coding រហ័សរលូន។" },
-      { id: "acc_surfshark_1", key: "surfshark_vpn", title: "VPN Surfshark", price: 8.99, duration: "1ខែ", category: "vpn", desc: "ការពារភាពឯកជន លឿនលឿន ប្តូរ Server បានច្រើនប្រទេសដោយគ្មានដែនកំណត់។" },
-      { id: "acc_super_grok_1", key: "super_grok", title: "Supper Grok", price: 10.00, duration: "1ខែ", category: "ai", desc: "មុខងារ AI ឆ្លើយតបរហ័ស វិភាគទិន្នន័យ និងបង្កើតមាតិកាពេញលេញ។" },
-      { id: "acc_yt_premium_1", key: "youtube_premium", title: "YouTube Premium", price: 3.00, duration: "1ខែ", category: "media", desc: "មើលវីដេអូគ្មានការរំខានដោយផ្សាយពាណិជ្ជកម្ម និងចាក់ Background បាន។" },
-      { id: "acc_canva_pro_1", key: "canva_pro", title: "Canva Pro", price: 12.99, duration: "1ខែ", category: "design", desc: "រចនាក្រាហ្វិក Template Pro, Background Remover និង Font ពេញលេញ។" },
-      { id: "acc_gemini_pro_18", key: "gemini_pro", title: "Gemini Pro", price: 5.00, duration: "18ខែ", category: "ai", desc: "ប្រើប្រាស់ Gemini Pro រយៈពេល 18 ខែពេញ ជំនួយការ AI ដ៏មានថាមពល។" },
-      { id: "acc_capcut_pro_1", key: "capcut_pro", title: "CapCut Pro", price: 3.99, duration: "1ខែ", category: "design", desc: "កាត់តវីដេអូប្រើ Effect, Transitions និង Export គុណភាពខ្ពស់គ្មាន Watermark។" }
+    const DEMO_SERVICES = [
+      { id: "17102", platform: "tiktok", category: "TikTok - Views [ Cheapest ]", title: "TikTok Video Views ~ Max Unlimited - 100M/Days - Instant - NO REFILL", rate_per_1k: 0.0094, min: 100, max: 2147483647, speed: "50K+/hour", avg_time: "47 minutes", guarantee: "NO REFILL", example_link: "https://www.tiktok.com/@username/video/123456789" },
+      { id: "17103", platform: "tiktok", category: "TikTok - Views [ Cheapest ]", title: "TikTok Video Views ~ Max Unlimited - 100M/Days - Instant - REFILL 30D", rate_per_1k: 0.01, min: 100, max: 10000000, speed: "50K+/hour", avg_time: "47 minutes", guarantee: "30 Days Refill", example_link: "https://www.tiktok.com/@username/video/123456789" },
+      { id: "17105", platform: "tiktok", category: "TikTok - Views [ Cheapest ]", title: "TikTok Video Views ~ Max Unlimited - 10M/Days - Instant - NO REFILL", rate_per_1k: 0.005, min: 100, max: 5000000, speed: "20K+/hour", avg_time: "35 minutes", guarantee: "NO REFILL", example_link: "https://www.tiktok.com/@username/video/123456789" },
+      { id: "16984", platform: "facebook", category: "Facebook - Followers [ Real Accounts ]", title: "Facebook - All Type Profile/Page Followers - Instant - 30D REFILL", rate_per_1k: 1.50, min: 100, max: 100000, speed: "20k/day", avg_time: "30 minutes", guarantee: "30 Days Refill", example_link: "https://www.facebook.com/yourpage" },
+      { id: "16985", platform: "facebook", category: "Facebook - Post Likes", title: "Facebook Post Likes - Fast Start - Non Drop", rate_per_1k: 0.80, min: 50, max: 50000, speed: "10k/day", avg_time: "15 minutes", guarantee: "Non Drop", example_link: "https://www.facebook.com/share/p/..." },
+      { id: "17201", platform: "instagram", category: "Instagram - Followers", title: "Instagram Followers - High Quality - Instant Start", rate_per_1k: 1.80, min: 100, max: 50000, speed: "5k/day", avg_time: "25 minutes", guarantee: "30 Days Refill", example_link: "https://www.instagram.com/username/" },
+      { id: "17301", platform: "youtube", category: "YouTube - Subscribers", title: "YouTube Subscribers - Safe & Stable - 30D Refill", rate_per_1k: 8.50, min: 100, max: 20000, speed: "1k/day", avg_time: "1 hour", guarantee: "30 Days Refill", example_link: "https://www.youtube.com/@channel" },
+      { id: "17401", platform: "telegram", category: "Telegram - Channel/Group Members", title: "Telegram Channel / Group Members - Fast Delivery", rate_per_1k: 1.20, min: 100, max: 100000, speed: "15k/day", avg_time: "20 minutes", guarantee: "30 Days Refill", example_link: "https://t.me/yourchannel" }
     ];
 
     function createUniqueMemberCode() {
       const arr = new Uint32Array(2);
       crypto.getRandomValues(arr);
-      const numPart = (arr[0] % 900000) + 100000;
-      const alphaPart = (arr[1] % 90) + 10;
-      return `KZ-${numPart}${alphaPart}`;
+      return `SMM-${(arr[0] % 900000) + 100000}${(arr[1] % 90) + 10}`;
     }
 
     function initMemberId() {
-      let saved = localStorage.getItem("kz_unique_member_id");
-      if (!saved || saved === "KZ-1001" || saved === "00000") {
+      let saved = localStorage.getItem("smm_unique_member_id");
+      if (!saved) {
         saved = createUniqueMemberCode();
-        localStorage.setItem("kz_unique_member_id", saved);
+        localStorage.setItem("smm_unique_member_id", saved);
       }
       return saved;
     }
 
-    let allAccounts = [...DEMO_ACCOUNTS];
-    let myOrders = [];
+    let allServices = [...DEMO_SERVICES];
+    let currentPlatform = "all";
     let currentCategory = "all";
+    let searchKeyword = "";
+    let orderMode = "single";
+    let orderStatusFilter = "All";
+    let myOrders = [];
     let memberId = initMemberId();
     let balance = 0.00;
     let currentDepId = null;
     let qrInterval = null;
     let pollInterval = null;
-    let buyingInProgress = false;
+    let submittingOrder = false;
 
-    function getOrdersStorageKey(uid) {
-      return `kz_orders_${uid}`;
-    }
+    const PROMO_BANNERS = [
+      "Easy Auto Deposit Via KHQR 🤖",
+      "Complete Data Protection System 🔐",
+      "Trusted by Thousands ❤️"
+    ];
+    let promoIdx = 0;
+    setInterval(() => {
+      promoIdx = (promoIdx + 1) % PROMO_BANNERS.length;
+      const el = document.getElementById("top-promo-text");
+      if (el) el.innerText = PROMO_BANNERS[promoIdx];
+    }, 3500);
 
     function loadLocalOrders(uid) {
       try {
-        const raw = localStorage.getItem(getOrdersStorageKey(uid));
+        const raw = localStorage.getItem(`smm_orders_${uid}`);
         return raw ? JSON.parse(raw) : [];
       } catch (_) {
         return [];
@@ -228,190 +635,317 @@
 
     function saveLocalOrders(uid, list) {
       try {
-        localStorage.setItem(getOrdersStorageKey(uid), JSON.stringify(list));
+        localStorage.setItem(`smm_orders_${uid}`, JSON.stringify(list));
       } catch (_) {}
     }
 
     function updateHeaderUI() {
+      const totalSpend = myOrders.reduce((acc, o) => acc + Number(o.charge || 0), 0);
       document.getElementById("u-id").innerText = memberId;
       document.getElementById("u-bal").innerText = balance.toFixed(2);
+      document.getElementById("drawer-bal").innerText = balance.toFixed(2);
+      document.getElementById("drawer-uid").innerText = `User: ${memberId}`;
       document.getElementById("topup-member-label").innerText = memberId;
-      document.getElementById("orders-modal-uid").innerText = memberId;
-      document.getElementById("my-orders-count").innerText = myOrders.length;
-      localStorage.setItem("kz_unique_member_id", memberId);
+      document.getElementById("stat-my-orders").innerText = myOrders.length;
+      document.getElementById("stat-total-spend").innerText = totalSpend.toFixed(2);
+      localStorage.setItem("smm_unique_member_id", memberId);
     }
 
-    function filterCategory(cat) {
-      currentCategory = cat;
-      document.querySelectorAll(".cat-btn").forEach(btn => {
-        if (btn.dataset.cat === cat) {
-          btn.className = "cat-btn bg-cyan-500 text-slate-950 px-4 py-1.5 rounded-full text-xs font-bold transition";
-        } else {
-          btn.className = "cat-btn bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-4 py-1.5 rounded-full text-xs font-semibold transition";
+    function toggleDrawer(open) {
+      const el = document.getElementById("drawer-overlay");
+      if (open) el.classList.remove("hidden");
+      else el.classList.add("hidden");
+    }
+
+    function switchTab(tabName) {
+      const views = ["new_order", "my_orders", "add_funds", "services"];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== tabName);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (navBtn) {
+          navBtn.className = v === tabName
+            ? "drawer-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#1677ff] text-white font-bold transition"
+            : "drawer-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-medium transition";
         }
       });
-      renderAccounts();
+
+      const labels = {
+        new_order: "New order",
+        my_orders: "My Orders",
+        add_funds: "Add funds",
+        services: "Services"
+      };
+      document.getElementById("current-page-label").innerText = labels[tabName] || "New order";
+
+      if (tabName === "my_orders") renderOrdersTable();
+      if (tabName === "services") renderServicesTable();
     }
 
-    function renderAccounts() {
-      const grid = document.getElementById("accounts-grid");
-      const list = currentCategory === "all"
-        ? allAccounts
-        : allAccounts.filter(a => a.category === currentCategory);
+    function selectPlatform(plat) {
+      currentPlatform = plat;
+      document.querySelectorAll(".plat-tile").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.plat === plat);
+      });
+      populateCategories();
+    }
 
+    function filterServicesBySearch(val) {
+      if (typeof val === "string") {
+        searchKeyword = val.trim().toLowerCase();
+        document.getElementById("service-search").value = val;
+      } else {
+        searchKeyword = document.getElementById("service-search").value.trim().toLowerCase();
+        document.getElementById("detail-quick-search").value = document.getElementById("service-search").value;
+      }
+      populateServicesDropdown();
+    }
+
+    function getFilteredBaseServices() {
+      return allServices.filter(s => {
+        const platMatch = currentPlatform === "all" || s.platform === currentPlatform;
+        const kwMatch = !searchKeyword ||
+          String(s.id).toLowerCase().includes(searchKeyword) ||
+          String(s.title).toLowerCase().includes(searchKeyword) ||
+          String(s.category || "").toLowerCase().includes(searchKeyword);
+        return platMatch && kwMatch;
+      });
+    }
+
+    function populateCategories() {
+      const base = getFilteredBaseServices();
+      const cats = [...new Set(base.map(s => s.category || "General Services"))];
+      const catSel = document.getElementById("category-select");
+      catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      currentCategory = cats[0] || "all";
+      populateServicesDropdown();
+    }
+
+    function onCategoryChange() {
+      currentCategory = document.getElementById("category-select").value;
+      populateServicesDropdown();
+    }
+
+    function populateServicesDropdown() {
+      const base = getFilteredBaseServices();
+      const filtered = currentCategory && currentCategory !== "all"
+        ? base.filter(s => (s.category || "General Services") === currentCategory)
+        : base;
+      const list = filtered.length ? filtered : base;
+
+      const svcSel = document.getElementById("service-select");
       if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full text-center text-slate-400 py-10">មិនមានអីវ៉ាន់ក្នុងប្រភេទនេះទេ។</div>`;
+        svcSel.innerHTML = `<option value="">No matching service</option>`;
         return;
       }
 
-      grid.innerHTML = list.map(acc => `
-        <div class="bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 flex flex-col justify-between transition">
-          <div>
-            <div class="flex items-start justify-between gap-3 mb-4">
-              ${ICONS[acc.key] || ICONS.chatgpt_pro}
-              <span class="bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold">${acc.duration}</span>
-            </div>
-            <h4 class="font-bold text-base text-white mb-1">${acc.title}</h4>
-            <div class="text-lg font-extrabold text-emerald-400 mb-2">$${Number(acc.price).toFixed(2)} <span class="text-xs font-normal text-slate-400">/ ${acc.duration}</span></div>
-            <p class="text-xs text-slate-400 leading-relaxed mb-5">${acc.desc}</p>
-          </div>
-          <button onclick="buyAccount('${acc.id}')" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 py-2.5 rounded-xl text-sm font-bold transition">
-            ទិញឥឡូវនេះ
-          </button>
-        </div>
-      `).join("");
+      svcSel.innerHTML = list.map(s =>
+        `<option value="${escapeHtml(String(s.id))}">${escapeHtml(String(s.id))} - ${escapeHtml(s.title)} - $${Number(s.rate_per_1k)} per 1000</option>`
+      ).join("");
+      onServiceChange();
     }
 
-    function renderMyOrders() {
-      const box = document.getElementById("orders-list-box");
-      if (!myOrders.length) {
-        box.innerHTML = `<div class="text-center text-slate-400 py-8 text-sm">អ្នកមិនទាន់មានអីវ៉ាន់ដែលបានទិញសម្រាប់គណនី <b class="text-cyan-400">${memberId}</b> នៅឡើយទេ។</div>`;
-        return;
-      }
-      box.innerHTML = myOrders.map(ord => `
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="font-bold text-sm text-white">${ord.title} (${ord.duration || "1ខែ"})</span>
-            <span class="text-xs font-bold text-emerald-400">$${Number(ord.price || 0).toFixed(2)}</span>
-          </div>
-          <div class="text-[11px] text-slate-400 mb-2">🧾 ${ord.order_id || ""} · 🕒 ${ord.purchased_at || ""}</div>
-          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 font-mono text-xs text-cyan-300 select-all break-all">${ord.account_data}</div>
-        </div>
-      `).join("");
+    function getSelectedService() {
+      const sid = document.getElementById("service-select").value;
+      return allServices.find(s => String(s.id) === String(sid)) || allServices[0];
     }
 
-    async function checkPendingSavedDeposit() {
-      try {
-        const raw = localStorage.getItem("kz_pending_dep");
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (!saved || !saved.dep_id || saved.uid !== memberId) return;
-        if (Date.now() - Number(saved.created_at || 0) > 600000) {
-          localStorage.removeItem("kz_pending_dep");
+    function onServiceChange() {
+      const svc = getSelectedService();
+      if (!svc) return;
+      const minQ = Number(svc.min || 100);
+      const maxQ = Number(svc.max || 100000);
+      document.getElementById("qty-limits").innerText = `Min: ${minQ.toLocaleString()} - Max: ${maxQ.toLocaleString()}`;
+      document.getElementById("avg-time-box").innerText = svc.avg_time || "30 minutes";
+
+      document.getElementById("detail-example-link").innerText = svc.example_link || "-";
+      document.getElementById("detail-start-time").innerText = "Instant";
+      document.getElementById("detail-speed").innerText = svc.speed || "10k/day";
+      document.getElementById("detail-guarantee").innerText = svc.guarantee || "30 Days Refill";
+      document.getElementById("detail-avg-time").innerText = svc.avg_time || "30 minutes";
+      document.getElementById("detail-more").innerText =
+        `Link: ${svc.example_link || "Public Link"}\nStart: Instant\nSpeed: ${svc.speed || "10k/day"}\nGuarantee: ${svc.guarantee || "30 Days Refill"}`;
+
+      const qtyEl = document.getElementById("order-qty");
+      if (Number(qtyEl.value) < minQ) qtyEl.value = minQ;
+      recalcTotal();
+    }
+
+    function recalcTotal() {
+      const svc = getSelectedService();
+      if (!svc) return;
+      const qty = Math.max(0, parseInt(document.getElementById("order-qty").value || "0", 10));
+      const charge = (qty / 1000) * Number(svc.rate_per_1k || 0);
+      document.getElementById("order-charge").value = charge > 0 && charge < 0.01
+        ? `$${charge.toFixed(4)}`
+        : `$${charge.toFixed(2)}`;
+    }
+
+    function setOrderMode(mode) {
+      orderMode = mode;
+      document.getElementById("single-order-fields").classList.toggle("hidden", mode !== "single");
+      document.getElementById("mass-order-fields").classList.toggle("hidden", mode !== "mass");
+      document.getElementById("mode-single-btn").className = mode === "single"
+        ? "bg-[#1677ff] text-white font-bold py-2.5 rounded-xl text-sm shadow flex items-center justify-center gap-1.5"
+        : "bg-white text-slate-700 border border-slate-200 font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5";
+      document.getElementById("mode-mass-btn").className = mode === "mass"
+        ? "bg-[#1677ff] text-white font-bold py-2.5 rounded-xl text-sm shadow flex items-center justify-center gap-1.5"
+        : "bg-white text-slate-700 border border-slate-200 font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5";
+    }
+
+    async function submitOrder() {
+      if (submittingOrder) return;
+      const svc = getSelectedService();
+      if (!svc) return;
+
+      if (orderMode === "mass") {
+        const lines = document.getElementById("mass-order-text").value.split("\n").map(l => l.trim()).filter(Boolean);
+        if (!lines.length) {
+          alert("❌ សូមបញ្ចូល Link | Quantity ក្នុង Mass order");
           return;
         }
-        const res = await fetch(`${API_URL}/api/check_khqr/${encodeURIComponent(saved.dep_id)}`, { signal: AbortSignal.timeout(4000) });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.ok && data.status === "PAID") {
-            balance = parseFloat(data.balance);
-            localStorage.removeItem("kz_pending_dep");
-            updateHeaderUI();
-          }
+        for (const line of lines) {
+          const parts = line.split("|").map(p => p.trim());
+          if (parts.length < 2) continue;
+          await createSingleOrder(svc, parts[0], parseInt(parts[1], 10));
         }
-      } catch (_) {}
-    }
-
-    async function syncBackend() {
-      myOrders = loadLocalOrders(memberId);
-      updateHeaderUI();
-      await checkPendingSavedDeposit();
-      try {
-        const accRes = await fetch(`${API_URL}/api/accounts`, { signal: AbortSignal.timeout(3000) });
-        if (accRes.ok) {
-          const accData = await accRes.json();
-          if (accData.ok && Array.isArray(accData.accounts) && accData.accounts.length > 0) {
-            allAccounts = accData.accounts.map(a => {
-              const fallback = DEMO_ACCOUNTS.find(d => d.id === a.id || d.title === a.title) || {};
-              return { ...fallback, ...a, key: a.key || fallback.key || "chatgpt_pro", category: a.category || fallback.category || "ai", duration: a.duration || fallback.duration || "1ខែ" };
-            });
-            renderAccounts();
-          }
-        }
-        const userRes = await fetch(`${API_URL}/api/user/${encodeURIComponent(memberId)}`, { signal: AbortSignal.timeout(3000) });
-        if (userRes.ok) {
-          const userData = await userRes.json();
-          if (userData.ok) {
-            balance = parseFloat(userData.balance || 0);
-            if (Array.isArray(userData.orders) && userData.orders.length > 0) {
-              myOrders = userData.orders;
-              saveLocalOrders(memberId, myOrders);
-            }
-            updateHeaderUI();
-          }
-        }
-      } catch (_) {}
-    }
-
-    async function buyAccount(accId) {
-      if (buyingInProgress) return;
-      const acc = allAccounts.find(a => a.id === accId);
-      if (!acc) return;
-      const price = parseFloat(acc.price);
-
-      if (balance < price) {
-        alert(`❌ ទឹកប្រាក់មិនគ្រប់គ្រាន់!\nអ្នកមាន $${balance.toFixed(2)} តែត្រូវការ $${price.toFixed(2)}។\nសូមចុច "+ ដាក់ប្រាក់" ដើម្បីស្កេន Bakong KHQR (Auto Payment)។`);
-        openTopupModal(price);
+        document.getElementById("mass-order-text").value = "";
         return;
       }
 
-      if (!confirm(`តើអ្នកចង់ទិញ "${acc.title}" (${acc.duration}) ក្នុងតម្លៃ $${price.toFixed(2)} មែនទេ?`)) return;
+      const link = document.getElementById("order-link").value.trim();
+      const qty = parseInt(document.getElementById("order-qty").value || "0", 10);
+      if (!link || link.length < 5) {
+        alert("❌ សូមបញ្ចូល Link ជាមុនសិន!");
+        return;
+      }
+      if (isNaN(qty) || qty < Number(svc.min) || qty > Number(svc.max)) {
+        alert(`❌ Quantity ត្រូវនៅចន្លោះពី ${Number(svc.min).toLocaleString()} ដល់ ${Number(svc.max).toLocaleString()}`);
+        return;
+      }
 
-      buyingInProgress = true;
+      const ok = await createSingleOrder(svc, link, qty);
+      if (ok) document.getElementById("order-link").value = "";
+    }
+
+    async function createSingleOrder(svc, link, qty) {
+      const estCost = (qty / 1000) * Number(svc.rate_per_1k);
+      if (balance < estCost) {
+        alert(`❌ សមតុល្យមិនគ្រប់គ្រាន់ ($${balance.toFixed(2)} < $${estCost.toFixed(2)})។ សូមដាក់ប្រាក់តាម KHQR!`);
+        switchTab("add_funds");
+        return false;
+      }
+
+      submittingOrder = true;
       try {
-        const res = await fetch(`${API_URL}/api/buy`, {
+        const res = await fetch(`${API_URL}/api/order`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ uid: memberId, acc_id: acc.id }),
-          signal: AbortSignal.timeout(4000)
+          body: JSON.stringify({ uid: memberId, service_id: svc.id, link, quantity: qty }),
+          signal: AbortSignal.timeout(5000)
         });
         const data = await res.json();
         if (data.ok) {
           balance = parseFloat(data.new_balance);
-          const orderEntry = {
-            order_id: `ORD-${Date.now()}`,
-            title: acc.title,
-            duration: acc.duration,
-            price: price,
-            account_data: data.account_data,
-            purchased_at: new Date().toLocaleString()
-          };
-          myOrders.unshift(orderEntry);
+          myOrders.unshift(data.order);
           saveLocalOrders(memberId, myOrders);
           updateHeaderUI();
-          renderAccounts();
-          showResultModal(data.account_data);
+          alert(`✅ បញ្ជាទិញបានជោគជ័យ!\nOrder ID: ${data.order.order_id}\nCharge: $${Number(data.order.charge).toFixed(4)}`);
+          return true;
         } else {
-          alert("❌ " + (data.error || "មិនអាចទិញបានទេ"));
-          await syncBackend();
+          alert("❌ " + (data.error || "មិនអាចបញ្ជាទិញបានទេ"));
+          return false;
         }
       } catch (_) {
-        alert("⚠️ មិនអាចភ្ជាប់ទៅ Server បានទេ! សូមព្យាយាមម្តងទៀត (មិនមានការកាត់លុយទេ)។");
+        alert("⚠️ មិនអាចភ្ជាប់ទៅ Server បានទេ!");
+        return false;
       } finally {
-        buyingInProgress = false;
+        submittingOrder = false;
       }
     }
 
+    function setOrderStatusFilter(st) {
+      orderStatusFilter = st;
+      document.querySelectorAll(".st-pill").forEach(b => {
+        const active = b.dataset.st === st;
+        b.className = active
+          ? "st-pill bg-[#1677ff] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold"
+          : "st-pill bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold";
+      });
+      renderOrdersTable();
+    }
+
+    function renderOrdersTable() {
+      const kw = (document.getElementById("orders-search")?.value || "").trim().toLowerCase();
+      const tbody = document.getElementById("orders-tbody");
+      const list = myOrders.filter(o => {
+        const stMatch = orderStatusFilter === "All" || String(o.status || "In progress").toLowerCase() === orderStatusFilter.toLowerCase();
+        const kwMatch = !kw || String(o.order_id).toLowerCase().includes(kw) || String(o.link).toLowerCase().includes(kw);
+        return stMatch && kwMatch;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">មិនទាន់មាន Order នៅឡើយទេ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(o => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-2.5 px-3 font-mono font-bold text-[#1677ff]">${escapeHtml(String(o.order_id))}</td>
+          <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(String(o.created_at || ""))}</td>
+          <td class="py-2.5 px-3 max-w-[140px] truncate text-sky-700"><a href="${escapeHtml(String(o.link))}" target="_blank" rel="noopener noreferrer">${escapeHtml(String(o.link))}</a></td>
+          <td class="py-2.5 px-3 font-bold text-slate-800">$${Number(o.charge || 0).toFixed(4)}</td>
+          <td class="py-2.5 px-3">${Number(o.quantity || 0).toLocaleString()}</td>
+          <td class="py-2.5 px-3"><span class="bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full text-[11px] font-bold">${escapeHtml(String(o.status || "In progress"))}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderServicesTable() {
+      const cat = document.getElementById("services-view-cat")?.value || "all";
+      const kw = (document.getElementById("services-table-search")?.value || "").trim().toLowerCase();
+      const tbody = document.getElementById("services-tbody");
+
+      const list = allServices.filter(s => {
+        const catMatch = cat === "all" || s.platform === cat;
+        const kwMatch = !kw || String(s.id).toLowerCase().includes(kw) || String(s.title).toLowerCase().includes(kw);
+        return catMatch && kwMatch;
+      });
+
+      tbody.innerHTML = list.map(s => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-2.5 px-3 font-bold text-[#1677ff]">${escapeHtml(String(s.id))}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-800">${escapeHtml(s.title)}</td>
+          <td class="py-2.5 px-3 font-bold text-emerald-600 whitespace-nowrap">$${Number(s.rate_per_1k)}</td>
+          <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${Number(s.min).toLocaleString()} / ${Number(s.max).toLocaleString()}</td>
+          <td class="py-2.5 px-3">
+            <button onclick="pickServiceAndOrder('${escapeHtml(String(s.id))}')" class="bg-[#1677ff] text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Order</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function pickServiceAndOrder(sid) {
+      const svc = allServices.find(s => String(s.id) === String(sid));
+      if (!svc) return;
+      currentPlatform = svc.platform || "all";
+      populateCategories();
+      if (svc.category) {
+        document.getElementById("category-select").value = svc.category;
+        currentCategory = svc.category;
+        populateServicesDropdown();
+      }
+      document.getElementById("service-select").value = String(svc.id);
+      onServiceChange();
+      switchTab("new_order");
+    }
+
+    /* KHQR Auto Payment Logic */
     function crc16Ccitt(str) {
       let crc = 0xFFFF;
       for (let i = 0; i < str.length; i++) {
         crc ^= str.charCodeAt(i) << 8;
         for (let bit = 0; bit < 8; bit++) {
-          if ((crc & 0x8000) !== 0) {
-            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
-          } else {
-            crc = (crc << 1) & 0xFFFF;
-          }
+          crc = (crc & 0x8000) !== 0 ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
         }
       }
       return crc.toString(16).toUpperCase().padStart(4, "0");
@@ -419,24 +953,14 @@
 
     function buildKHQRPayload(amount) {
       const amtStr = Number(amount).toFixed(2);
-      const tlv = (tag, val) => {
-        const s = String(val);
-        return tag + String(s.length).padStart(2, "0") + s;
-      };
+      const tlv = (tag, val) => tag + String(String(val).length).padStart(2, "0") + String(val);
       const merchantInfo = tlv("00", "mon_samnang@bkrt") + tlv("01", memberId);
-      const addData = tlv("01", "KZSTORE") + tlv("07", memberId);
+      const addData = tlv("01", "KHMERSMM") + tlv("07", memberId);
       const withoutCrc =
-        tlv("00", "01") +
-        tlv("01", "12") +
-        tlv("29", merchantInfo) +
-        tlv("52", "5999") +
-        tlv("53", "840") +
-        tlv("54", amtStr) +
-        tlv("58", "KH") +
-        tlv("59", "KhmerSmm") +
-        tlv("60", "Phnom Penh") +
-        tlv("62", addData) +
-        "6304";
+        tlv("00", "01") + tlv("01", "12") + tlv("29", merchantInfo) +
+        tlv("52", "5999") + tlv("53", "840") + tlv("54", amtStr) +
+        tlv("58", "KH") + tlv("59", "KhmerSmm") + tlv("60", "Phnom Penh") +
+        tlv("62", addData) + "6304";
       return withoutCrc + crc16Ccitt(withoutCrc);
     }
 
@@ -444,18 +968,10 @@
       const box = document.getElementById("qr-canvas-box");
       box.innerHTML = "";
       if (typeof QRCode !== "undefined") {
-        new QRCode(box, {
-          text: payloadText,
-          width: 170,
-          height: 170,
-          colorDark: "#0f172a",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.M
-        });
+        new QRCode(box, { text: payloadText, width: 170, height: 170, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
       } else {
         const img = document.createElement("img");
         img.src = "https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=" + encodeURIComponent(payloadText);
-        img.alt = "Bakong KHQR";
         img.className = "w-[170px] h-[170px] mx-auto rounded-lg";
         box.appendChild(img);
       }
@@ -465,31 +981,20 @@
       clearInterval(qrInterval);
       let rem = 300;
       const timerEl = document.getElementById("qr-timer");
-      const updateClock = () => {
-        const m = String(Math.floor(rem / 60)).padStart(2, "0");
-        const s = String(rem % 60).padStart(2, "0");
-        timerEl.innerText = `${m}:${s}`;
+      const tick = () => {
+        timerEl.innerText = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
         if (rem <= 0) {
           clearInterval(qrInterval);
           clearInterval(pollInterval);
-          document.getElementById("qr-status-msg").innerText = "⏰ QR ផុតកំណត់! ចុច បង្កើត QR ម្ដងទៀត";
+          document.getElementById("qr-status-msg").innerText = "⏰ QR ផុតកំណត់! ចុច Submit ម្ដងទៀត";
         }
         rem--;
       };
-      updateClock();
-      qrInterval = setInterval(updateClock, 1000);
+      tick();
+      qrInterval = setInterval(tick, 1000);
     }
 
     async function checkPaymentOnceNow() {
-      if (!currentDepId) {
-        const raw = localStorage.getItem("kz_pending_dep");
-        if (raw) {
-          try {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.dep_id) currentDepId = parsed.dep_id;
-          } catch (_) {}
-        }
-      }
       if (!currentDepId) {
         await syncBackend();
         return;
@@ -501,47 +1006,29 @@
         if (data.ok && data.status === "PAID") {
           clearInterval(pollInterval);
           clearInterval(qrInterval);
-          localStorage.removeItem("kz_pending_dep");
+          localStorage.removeItem("smm_pending_dep");
           balance = parseFloat(data.balance);
           updateHeaderUI();
-          document.getElementById("qr-status-msg").innerHTML = `<span class="text-emerald-600 font-bold">✅ បង់ប្រាក់ជោគជ័យ! បូកលុយស្វ័យប្រវត្តិរួចរាល់</span>`;
-          setTimeout(() => closeTopupModal(), 1000);
+          document.getElementById("qr-status-msg").innerHTML = `<span class="text-emerald-600 font-bold">✅ បង់ប្រាក់ជោគជ័យ! បូកលុយរួចរាល់</span>`;
         } else {
-          document.getElementById("qr-status-msg").innerText = "🔄 មិនទាន់ឃើញការបង់ប្រាក់ទេ — កំពុងបន្តឆែក Auto...";
+          document.getElementById("qr-status-msg").innerText = "🔄 មិនទាន់ឃើញការទូទាត់ — កំពុងបន្តឆែក...";
         }
-      } catch (_) {
-        document.getElementById("qr-status-msg").innerText = "⚠️ មិនអាចភ្ជាប់ Server បានទេ";
-      }
+      } catch (_) {}
     }
 
     function startPaymentPolling() {
       clearInterval(pollInterval);
       if (!currentDepId) return;
-      pollInterval = setInterval(async () => {
-        try {
-          const res = await fetch(`${API_URL}/api/check_khqr/${encodeURIComponent(currentDepId)}`, { signal: AbortSignal.timeout(4000) });
-          const data = await res.json();
-          if (data.ok && data.status === "PAID") {
-            clearInterval(pollInterval);
-            clearInterval(qrInterval);
-            localStorage.removeItem("kz_pending_dep");
-            balance = parseFloat(data.balance);
-            updateHeaderUI();
-            document.getElementById("qr-status-msg").innerHTML = `<span class="text-emerald-600 font-bold">✅ បង់ប្រាក់ជោគជ័យ! បូកលុយស្វ័យប្រវត្តិរួចរាល់</span>`;
-            setTimeout(() => closeTopupModal(), 1000);
-          }
-        } catch (_) {}
-      }, 3000);
+      pollInterval = setInterval(checkPaymentOnceNow, 3000);
     }
 
     async function generateQR() {
       const rawVal = parseFloat(document.getElementById("topup-amount").value);
       if (isNaN(rawVal) || rawVal < 0.10) {
-        alert("សូមកំណត់ចំនួនទឹកប្រាក់ចាប់ពី $0.10 ឡើងទៅជាមុនសិន!");
+        alert("សូមបញ្ចូលចំនួនទឹកប្រាក់ចាប់ពី $0.10 ឡើងទៅ!");
         return;
       }
       const amt = Math.round(rawVal * 100) / 100;
-
       document.getElementById("qr-result-section").classList.remove("hidden");
       document.getElementById("qr-amt-display").innerText = `$${amt.toFixed(2)}`;
       document.getElementById("qr-status-msg").innerText = "កំពុងបង្កើត Bakong KHQR...";
@@ -560,20 +1047,11 @@
         if (data.ok && data.qr_str) {
           payload = data.qr_str;
           currentDepId = data.dep_id;
-          localStorage.setItem("kz_pending_dep", JSON.stringify({
-            dep_id: data.dep_id,
-            uid: memberId,
-            amount: amt,
-            created_at: Date.now()
-          }));
+          localStorage.setItem("smm_pending_dep", JSON.stringify({ dep_id: data.dep_id, uid: memberId, amount: amt, created_at: Date.now() }));
           document.getElementById("qr-status-msg").innerText = "🔄 កំពុងរង់ចាំការទូទាត់ស្វ័យប្រវត្តិ (Auto)...";
           startPaymentPolling();
-        } else {
-          document.getElementById("qr-status-msg").innerText = "⚠️ មិនអាចបង្កើត KHQR ពី Server បានទេ";
         }
-      } catch (_) {
-        document.getElementById("qr-status-msg").innerText = "⚠️ មិនអាចភ្ជាប់ Server បានទេ";
-      }
+      } catch (_) {}
 
       renderQRCodeBox(payload);
       startCountdown();
@@ -581,86 +1059,43 @@
 
     function selectPresetAmount(amt) {
       document.getElementById("topup-amount").value = Number(amt).toFixed(2);
-      document.querySelectorAll(".preset-amt").forEach(btn => {
-        const active = parseFloat(btn.innerText.replace("$", "")) === Number(amt);
-        btn.className = active
-          ? "preset-amt bg-cyan-500/20 border border-cyan-500 text-cyan-300 py-2 rounded-xl text-xs font-bold transition"
-          : "preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition";
-      });
+      generateQR();
     }
 
-    function clearPresetSelection() {
-      document.querySelectorAll(".preset-amt").forEach(btn => {
-        btn.className = "preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition";
-      });
-    }
+    function clearPresetSelection() {}
 
     function downloadQR() {
       const canvas = document.querySelector("#qr-canvas-box canvas");
       const img = document.querySelector("#qr-canvas-box img");
       const link = document.createElement("a");
-      if (canvas) {
-        link.href = canvas.toDataURL("image/png");
-      } else if (img) {
-        link.href = img.src;
-      } else {
-        return;
-      }
+      if (canvas) link.href = canvas.toDataURL("image/png");
+      else if (img) link.href = img.src;
+      else return;
       link.download = `khqr_${memberId}_${document.getElementById("topup-amount").value}.png`;
       link.click();
     }
 
-    function openTopupModal(minAmt) {
-      clearInterval(qrInterval);
-      clearInterval(pollInterval);
-      document.getElementById("qr-result-section").classList.add("hidden");
-      clearPresetSelection();
-
-      if (minAmt && minAmt > 0) {
-        document.getElementById("topup-amount").value = Number(minAmt).toFixed(2);
-      } else {
-        document.getElementById("topup-amount").value = "";
-      }
-
-      document.getElementById("topup-member-label").innerText = memberId;
-      const modal = document.getElementById("topup-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeTopupModal() {
-      clearInterval(qrInterval);
-      clearInterval(pollInterval);
-      const modal = document.getElementById("topup-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
     function openMemberModal() {
       document.getElementById("member-input").value = memberId;
-      const modal = document.getElementById("member-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      document.getElementById("member-modal").classList.remove("hidden");
+      document.getElementById("member-modal").classList.add("flex");
     }
 
     function closeMemberModal() {
-      const modal = document.getElementById("member-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+      document.getElementById("member-modal").classList.add("hidden");
+      document.getElementById("member-modal").classList.remove("flex");
     }
 
     function copyMemberCode() {
       navigator.clipboard?.writeText(memberId).catch(() => {});
-      alert("✅ បានចម្លងលេខកូដសមាជិក: " + memberId);
+      alert("✅ បានចម្លងកូដ: " + memberId);
     }
 
     function generateNewUniqueMember() {
-      if (!confirm("តើអ្នកប្រាកដទេថាចង់បង្កើតលេខកូដសមាជិកថ្មី? (សមតុល្យ និងអីវ៉ាន់ចាស់នឹងស្ថិតនៅក្រោមកូដចាស់)")) return;
-      let nextCode = createUniqueMemberCode();
-      while (nextCode === memberId) {
-        nextCode = createUniqueMemberCode();
-      }
-      memberId = nextCode;
+      if (!confirm("បង្កើតកូដសមាជិកថ្មីមែនទេ?")) return;
+      let next = createUniqueMemberCode();
+      while (next === memberId) next = createUniqueMemberCode();
+      memberId = next;
       balance = 0.00;
       myOrders = loadLocalOrders(memberId);
       document.getElementById("member-input").value = memberId;
@@ -668,35 +1103,47 @@
       syncBackend();
     }
 
-    function openMyOrdersModal() {
-      renderMyOrders();
-      const modal = document.getElementById("orders-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function closeMyOrdersModal() {
-      const modal = document.getElementById("orders-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function showResultModal(secretText) {
-      document.getElementById("acc-secret").innerText = secretText;
-      const modal = document.getElementById("result-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeResultModal() {
-      const modal = document.getElementById("result-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+    async function syncBackend() {
+      myOrders = loadLocalOrders(memberId);
+      updateHeaderUI();
+      try {
+        const svcRes = await fetch(`${API_URL}/api/services`, { signal: AbortSignal.timeout(3000) });
+        if (svcRes.ok) {
+          const svcData = await svcRes.json();
+          if (svcData.ok && Array.isArray(svcData.services) && svcData.services.length > 0) {
+            allServices = svcData.services.map(s => {
+              const fb = DEMO_SERVICES.find(d => String(d.id) === String(s.id)) || {};
+              return { ...fb, ...s };
+            });
+            populateCategories();
+          }
+        }
+        const userRes = await fetch(`${API_URL}/api/user/${encodeURIComponent(memberId)}`, { signal: AbortSignal.timeout(3000) });
+        if (userRes.ok) {
+          const userData = await userRes.json();
+          if (userData.ok) {
+            balance = parseFloat(userData.balance || 0);
+            if (Array.isArray(userData.orders) && userData.orders.length > 0) {
+              myOrders = userData.orders;
+              saveLocalOrders(memberId, myOrders);
+            }
+            updateHeaderUI();
+          }
+        }
+      } catch (_) {}
     }
 
     myOrders = loadLocalOrders(memberId);
     updateHeaderUI();
-    renderAccounts();
+    populateCategories();
     syncBackend();
   </script>
 </body>
