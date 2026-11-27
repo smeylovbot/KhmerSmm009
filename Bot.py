@@ -61,7 +61,7 @@ def _ensure_deps():
 _ensure_deps()
 
 # ===============================================================
-#  CONFIG (Bakong KHQR, SMM Provider API & Admin)
+#  CONFIG (Bakong KHQR, Khmer SMM Provider API & Admin)
 # ===============================================================
 BOT_TOKEN          = "9088591731:AAHp10rC_6oTVYtjN-krBOVcufN_oZLq514"
 ADMIN_ID           = 8807182741
@@ -71,9 +71,9 @@ BANK_ACCOUNT       = "mon_samnang@bkrt"
 MERCHANT_NAME      = "KhmerSmm"
 MERCHANT_CITY      = "Phnom Penh"
 
-# ដាក់ SMM_API_URL និង SMM_API_KEY (តាម Environment Variables ឬផ្ទាល់) ដើម្បីទាញសេវាកម្មទាំងអស់ស្វ័យប្រវត្តិ
-SMM_API_URL        = os.environ.get("SMM_API_URL", "").strip()
-SMM_API_KEY        = os.environ.get("SMM_API_KEY", "").strip()
+# Khmer SMM API Config
+SMM_API_URL          = os.environ.get("SMM_API_URL", "https://khmer-smm.com/api/v2").strip()
+SMM_API_KEY          = os.environ.get("SMM_API_KEY", "4fa110a4555fa64d181d91f8213d53f1").strip()
 SMM_PRICE_MULTIPLIER = float(os.environ.get("SMM_PRICE_MULTIPLIER", "1.0"))
 
 DEPOSIT_EXPIRE_SEC = 300
@@ -127,19 +127,6 @@ default_services = [
         "example_link": "https://www.tiktok.com/@username/video/123456789"
     },
     {
-        "id": "17103",
-        "platform": "tiktok",
-        "category": "TikTok - Views [ Cheapest ]",
-        "title": "TikTok Video Views ~ Max Unlimited - 100M/Days - Instant - REFILL 30D",
-        "rate_per_1k": 0.01,
-        "min": 100,
-        "max": 10000000,
-        "speed": "50K+/hour",
-        "avg_time": "47 minutes",
-        "guarantee": "30 Days Refill",
-        "example_link": "https://www.tiktok.com/@username/video/123456789"
-    },
-    {
         "id": "16984",
         "platform": "facebook",
         "category": "Facebook - Followers [ Real Accounts ]",
@@ -151,58 +138,6 @@ default_services = [
         "avg_time": "30 minutes",
         "guarantee": "30 Days Refill",
         "example_link": "https://www.facebook.com/yourpage"
-    },
-    {
-        "id": "16985",
-        "platform": "facebook",
-        "category": "Facebook - Post Likes",
-        "title": "Facebook Post Likes - Fast Start - Non Drop",
-        "rate_per_1k": 0.80,
-        "min": 50,
-        "max": 50000,
-        "speed": "10k/day",
-        "avg_time": "15 minutes",
-        "guarantee": "Non Drop",
-        "example_link": "https://www.facebook.com/share/p/..."
-    },
-    {
-        "id": "17201",
-        "platform": "instagram",
-        "category": "Instagram - Followers",
-        "title": "Instagram Followers - High Quality - Instant Start",
-        "rate_per_1k": 1.80,
-        "min": 100,
-        "max": 50000,
-        "speed": "5k/day",
-        "avg_time": "25 minutes",
-        "guarantee": "30 Days Refill",
-        "example_link": "https://www.instagram.com/username/"
-    },
-    {
-        "id": "17301",
-        "platform": "youtube",
-        "category": "YouTube - Subscribers",
-        "title": "YouTube Subscribers - Safe & Stable - 30D Refill",
-        "rate_per_1k": 8.50,
-        "min": 100,
-        "max": 20000,
-        "speed": "1k/day",
-        "avg_time": "1 hour",
-        "guarantee": "30 Days Refill",
-        "example_link": "https://www.youtube.com/@channel"
-    },
-    {
-        "id": "17401",
-        "platform": "telegram",
-        "category": "Telegram - Channel/Group Members",
-        "title": "Telegram Channel / Group Members - Fast Delivery",
-        "rate_per_1k": 1.20,
-        "min": 100,
-        "max": 100000,
-        "speed": "15k/day",
-        "avg_time": "20 minutes",
-        "guarantee": "30 Days Refill",
-        "example_link": "https://t.me/yourchannel"
     }
 ]
 
@@ -243,7 +178,7 @@ def sync_smm_services_from_api(multiplier: float = SMM_PRICE_MULTIPLIER):
         resp = http.post(
             SMM_API_URL,
             data={"key": SMM_API_KEY, "action": "services"},
-            timeout=25,
+            timeout=30,
         )
         if not resp.ok:
             logger.warning(f"[SMM Sync] HTTP {resp.status_code}")
@@ -261,7 +196,7 @@ def sync_smm_services_from_api(multiplier: float = SMM_PRICE_MULTIPLIER):
             if not svc_id or not title:
                 continue
             rate = round(float(item.get("rate", 0)) * float(multiplier), 6)
-            min_q = int(float(item.get("min", 100)))
+            min_q = int(float(item.get("min", 10)))
             max_q = int(float(item.get("max", 100000)))
             imported.append({
                 "id": svc_id,
@@ -279,7 +214,7 @@ def sync_smm_services_from_api(multiplier: float = SMM_PRICE_MULTIPLIER):
 
         if imported:
             _save(SERVICES_FILE, imported)
-            logger.info(f"{CLR_GREEN}[SMM Sync] Loaded {len(imported)} services into {SERVICES_FILE}{CLR_RESET}")
+            logger.info(f"{CLR_GREEN}[SMM Sync] Loaded {len(imported)} services from Khmer SMM!{CLR_RESET}")
             return True
     except Exception as e:
         logger.error(f"{CLR_RED}[SMM Sync] Error: {e}{CLR_RESET}")
@@ -298,7 +233,7 @@ def _forward_order_to_provider(service_id: str, link: str, quantity: int):
                 "link": str(link),
                 "quantity": int(quantity),
             },
-            timeout=20,
+            timeout=25,
         )
         if resp.ok:
             data = resp.json()
@@ -308,8 +243,9 @@ def _forward_order_to_provider(service_id: str, link: str, quantity: int):
         logger.warning(f"[Provider Order Forward] {e}")
     return None
 
-if not os.path.exists(SERVICES_FILE):
-    if not sync_smm_services_from_api():
+# ទាញសេវាកម្មទាំងអស់ពី Khmer SMM នៅពេលចាប់ផ្តើម
+if not sync_smm_services_from_api():
+    if not os.path.exists(SERVICES_FILE):
         _save(SERVICES_FILE, default_services)
 
 def bal(uid):
@@ -749,7 +685,7 @@ def handle(message):
         if text == "🔄 Sync SMM":
             ok = sync_smm_services_from_api()
             cnt = len(_load(SERVICES_FILE, default_services))
-            msg = f"✅ Sync សេវាកម្មបានជោគជ័យ! សរុប: <b>{cnt}</b> សេវាកម្ម" if ok else f"⚠️ មិនទាន់កំណត់ SMM_API_URL / SMM_API_KEY ទេ។ កំពុងប្រើ <b>{cnt}</b> សេវាកម្មក្នុង File"
+            msg = f"✅ Sync សេវាកម្មពី Khmer SMM ជោគជ័យ! សរុប: <b>{cnt}</b> សេវាកម្ម" if ok else f"⚠️ Sync មិនបានទេ កំពុងប្រើ <b>{cnt}</b> សេវាកម្មដែលមានស្រាប់"
             bot.send_message(uid, msg, parse_mode="HTML", reply_markup=admin_kb())
             return
 
