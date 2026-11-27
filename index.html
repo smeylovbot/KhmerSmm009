@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kairozen Store — ហាងលក់អាខោនស្វ័យប្រវត្តិ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Kantumruy Pro', sans-serif; background-color: #090d16; color: #f8fafc; }
+    .khqr-card { background: #ffffff; color: #111827; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 45px rgba(0,0,0,0.45); }
+    .khqr-header { background: #e11d48; color: #ffffff; padding: 10px 16px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; letter-spacing: 0.08em; }
+    #qr-canvas-box img, #qr-canvas-box canvas { margin: 0 auto; border-radius: 8px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <nav class="bg-slate-950/90 backdrop-blur border-b border-slate-800 px-4 sm:px-6 py-4 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-xl">⚡</div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-white leading-none">Kairozen Store</h1>
+          <span class="text-[11px] text-cyan-400">Auto Payment Bakong KHQR · 24/7</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-2.5 bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-800">
+          <span class="text-xs text-slate-400">🆔 <b id="u-id" class="text-slate-200">KZ-......</b></span>
+          <span class="text-slate-700">|</span>
+          <span class="text-sm text-emerald-400 font-bold">💰 $<span id="u-bal">0.00</span></span>
+        </div>
+        <a href="https://t.me/KhmerSmm005" target="_blank" rel="noopener noreferrer" class="bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.66-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.49 1.02-.74 3.98-1.73 6.64-2.88 7.97-3.44 3.8-1.58 4.59-1.86 5.1-1.87.11 0 .37.03.54.17.14.12.18.28.2.4-.01.06.01.24 0 .38z"/></svg>
+          <span>Admin</span>
+        </a>
+        <button onclick="openMyOrdersModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          📦 អីវ៉ាន់របស់ខ្ញុំ (<span id="my-orders-count">0</span>)
+        </button>
+        <button onclick="openTopupModal()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2 rounded-xl text-sm font-bold transition shadow-lg shadow-cyan-500/20">
+          + ដាក់ប្រាក់
+        </button>
+        <button onclick="openMemberModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          កូដសមាជិក
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-7 flex-1">
+    <div class="bg-gradient-to-r from-cyan-950/60 via-slate-900 to-slate-900 border border-cyan-800/40 rounded-2xl p-6 mb-7">
+      <h2 class="text-xl sm:text-2xl font-bold mb-1.5 text-white">ទិញអាខោន Premium ដោយស្វ័យប្រវត្តិ 24/7</h2>
+      <p class="text-slate-300 text-sm">ស្កេន Bakong KHQR ដើម្បីដាក់ប្រាក់ស្វ័យប្រវត្តិ (Auto Payment) រួចទិញអីវ៉ាន់ភ្លាមៗ និងរក្សាទុកក្នុង «អីវ៉ាន់របស់ខ្ញុំ» មិនបាត់ឡើយ។</p>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="flex flex-wrap items-center gap-2 mb-6">
+      <button onclick="filterCategory('all')" data-cat="all" class="cat-btn bg-cyan-500 text-slate-950 px-4 py-1.5 rounded-full text-xs font-bold transition">ទាំងអស់ (7)</button>
+      <button onclick="filterCategory('ai')" data-cat="ai" class="cat-btn bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-4 py-1.5 rounded-full text-xs font-semibold transition">AI Tools</button>
+      <button onclick="filterCategory('design')" data-cat="design" class="cat-btn bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-4 py-1.5 rounded-full text-xs font-semibold transition">Design & Video</button>
+      <button onclick="filterCategory('vpn')" data-cat="vpn" class="cat-btn bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-4 py-1.5 rounded-full text-xs font-semibold transition">VPN</button>
+      <button onclick="filterCategory('media')" data-cat="media" class="cat-btn bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-4 py-1.5 rounded-full text-xs font-semibold transition">Streaming</button>
+    </div>
+
+    <!-- Accounts Grid -->
+    <div id="accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+  </main>
+
+  <!-- Member Modal -->
+  <div id="member-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6">
+      <h3 class="text-lg font-bold mb-1.5">លេខកូដគណនីសមាជិកផ្ទាល់ខ្លួន</h3>
+      <p class="text-xs text-slate-400 mb-4">លេខកូដនេះត្រូវបានបង្កើតដោយស្វ័យប្រវត្តិមិនឱ្យដូចគ្នា និងការពារការបន្លំគណនីអ្នកដទៃ។</p>
+      <div class="flex gap-2 mb-4">
+        <input type="text" id="member-input" readonly class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-cyan-300 font-mono font-bold focus:outline-none select-all">
+        <button onclick="copyMemberCode()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">ចម្លង</button>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="generateNewUniqueMember()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          🎲 បង្កើតកូដថ្មី
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeMemberModal()" class="px-4 py-2 text-sm text-slate-400 hover:text-white">បិទ</button>
+          <button onclick="closeMemberModal()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-5 py-2 rounded-xl text-sm font-bold">យល់ព្រម</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Orders Modal -->
+  <div id="orders-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 my-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-white">📦 អីវ៉ាន់របស់ខ្ញុំ (<span id="orders-modal-uid" class="text-cyan-400">KZ-......</span>)</h3>
+        <button onclick="closeMyOrdersModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">បង្ហាញតែអីវ៉ាន់ដែលគណនីរបស់អ្នកបានទិញប៉ុណ្ណោះ (អ្នកផ្សេងមិនអាចឃើញបានទេ)។</p>
+      <div id="orders-list-box" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Top-Up Modal with Bakong KHQR Auto Payment -->
+  <div id="topup-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 my-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-white">💳 ដាក់ប្រាក់ស្វ័យប្រវត្តិ (Auto KHQR)</h3>
+        <button onclick="closeTopupModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">កំណត់ចំនួនទឹកប្រាក់ (USD) រួចចុច <b class="text-cyan-300">បង្កើត QR</b> ដើម្បីទទួល Bakong KHQR សម្រាប់គណនី <b id="topup-member-label" class="text-cyan-400">KZ-......</b>។</p>
+
+      <div class="grid grid-cols-4 gap-2 mb-3">
+        <button onclick="selectPresetAmount(3)" class="preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition">$3.00</button>
+        <button onclick="selectPresetAmount(5)" class="preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition">$5.00</button>
+        <button onclick="selectPresetAmount(10)" class="preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition">$10.00</button>
+        <button onclick="selectPresetAmount(20)" class="preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition">$20.00</button>
+      </div>
+
+      <div class="flex gap-2 mb-4">
+        <input type="number" id="topup-amount" step="0.01" min="0.10" placeholder="បញ្ចូលចំនួន $ (ចាប់ពី 0.10)" oninput="clearPresetSelection()" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+        <button onclick="generateQR()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold transition">បង្កើត QR</button>
+      </div>
+
+      <!-- Hidden until user sets amount and clicks បង្កើត QR -->
+      <div id="qr-result-section" class="hidden">
+        <div class="khqr-card max-w-[270px] mx-auto mb-4">
+          <div class="khqr-header">
+            <span class="text-sm tracking-wider">KHQR</span>
+            <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded">USD</span>
+          </div>
+          <div class="p-4 text-center">
+            <div class="text-xs font-bold text-gray-800">KhmerSmm</div>
+            <div id="qr-amt-display" class="text-xl font-extrabold text-gray-900 mt-0.5">$0.00</div>
+            <div class="text-[11px] text-gray-500 mb-3">⏱ ផុតកំណត់ក្នុង <span id="qr-timer" class="font-bold text-rose-600">05:00</span></div>
+            <div id="qr-canvas-box" class="flex items-center justify-center min-h-[176px]"></div>
+            <div id="qr-status-msg" class="text-[11px] text-gray-500 mt-3">🔄 កំពុងរង់ចាំការទូទាត់ស្វ័យប្រវត្តិ (Auto)...</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="downloadQR()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2.5 rounded-xl text-xs font-semibold transition">
+            ⬇️ រក្សាទុក QR
+          </button>
+          <button onclick="checkPaymentOnceNow()" class="bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 py-2.5 rounded-xl text-xs font-bold transition">
+            ⚡ ឆែកការបង់ប្រាក់ឥឡូវ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purchase Success Modal -->
+  <div id="result-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-md w-full p-6 text-center">
+      <div class="text-4xl mb-2">🎉</div>
+      <h3 class="text-lg font-bold text-emerald-400 mb-1.5">ទិញអីវ៉ាន់បានជោគជ័យ!</h3>
+      <p class="text-xs text-slate-400 mb-3">អីវ៉ាន់ត្រូវបានរក្សាទុកក្នុង «អីវ៉ាន់របស់ខ្ញុំ» រួចរាល់ (មិនបាត់ឡើយ)៖</p>
+      <div id="acc-secret" class="bg-slate-950 border border-slate-800 p-3.5 rounded-xl font-mono text-xs sm:text-sm text-cyan-300 select-all mb-4 break-all"></div>
+      <button onclick="closeResultModal()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-2.5 rounded-xl text-sm font-bold transition">រួចរាល់</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = window.location.origin.startsWith("http") ? window.location.origin : "https://khmersmm-tk4x.onrender.com";
+
+    const ICONS = {
+      chatgpt_pro: `<img src="./chatgpt.png" alt="ChatGPT Pro" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
+      surfshark_vpn: `<img src="./surfshark.png" alt="VPN Surfshark" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
+      super_grok: `<img src="./grok.png" alt="Supper Grok" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
+      youtube_premium: `<img src="./youtube.png" alt="YouTube Premium" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
+      canva_pro: `<img src="./canva.png" alt="Canva Pro" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
+      gemini_pro: `<img src="./gemini.png" alt="Gemini Pro" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`,
+      capcut_pro: `<img src="./capcut.png" alt="CapCut Pro" onerror="this.style.display='none'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-800">`
+    };
+
+    const DEMO_ACCOUNTS = [
+      { id: "acc_chatgpt_pro_1", key: "chatgpt_pro", title: "ChatGPT Pro", price: 10.00, duration: "1ខែ", category: "ai", desc: "គណនី ChatGPT Pro កម្រិតខ្ពស់ សម្រាប់ការងារ AI និង Coding រហ័សរលូន។" },
+      { id: "acc_surfshark_1", key: "surfshark_vpn", title: "VPN Surfshark", price: 8.99, duration: "1ខែ", category: "vpn", desc: "ការពារភាពឯកជន លឿនលឿន ប្តូរ Server បានច្រើនប្រទេសដោយគ្មានដែនកំណត់។" },
+      { id: "acc_super_grok_1", key: "super_grok", title: "Supper Grok", price: 10.00, duration: "1ខែ", category: "ai", desc: "មុខងារ AI ឆ្លើយតបរហ័ស វិភាគទិន្នន័យ និងបង្កើតមាតិកាពេញលេញ។" },
+      { id: "acc_yt_premium_1", key: "youtube_premium", title: "YouTube Premium", price: 3.00, duration: "1ខែ", category: "media", desc: "មើលវីដេអូគ្មានការរំខានដោយផ្សាយពាណិជ្ជកម្ម និងចាក់ Background បាន។" },
+      { id: "acc_canva_pro_1", key: "canva_pro", title: "Canva Pro", price: 12.99, duration: "1ខែ", category: "design", desc: "រចនាក្រាហ្វិក Template Pro, Background Remover និង Font ពេញលេញ។" },
+      { id: "acc_gemini_pro_18", key: "gemini_pro", title: "Gemini Pro", price: 5.00, duration: "18ខែ", category: "ai", desc: "ប្រើប្រាស់ Gemini Pro រយៈពេល 18 ខែពេញ ជំនួយការ AI ដ៏មានថាមពល។" },
+      { id: "acc_capcut_pro_1", key: "capcut_pro", title: "CapCut Pro", price: 3.99, duration: "1ខែ", category: "design", desc: "កាត់តវីដេអូប្រើ Effect, Transitions និង Export គុណភាពខ្ពស់គ្មាន Watermark។" }
+    ];
+
+    function createUniqueMemberCode() {
+      const arr = new Uint32Array(2);
+      crypto.getRandomValues(arr);
+      const numPart = (arr[0] % 900000) + 100000;
+      const alphaPart = (arr[1] % 90) + 10;
+      return `KZ-${numPart}${alphaPart}`;
+    }
+
+    function initMemberId() {
+      let saved = localStorage.getItem("kz_unique_member_id");
+      if (!saved || saved === "KZ-1001" || saved === "00000") {
+        saved = createUniqueMemberCode();
+        localStorage.setItem("kz_unique_member_id", saved);
+      }
+      return saved;
+    }
+
+    let allAccounts = [...DEMO_ACCOUNTS];
+    let myOrders = [];
+    let currentCategory = "all";
+    let memberId = initMemberId();
+    let balance = 0.00;
+    let currentDepId = null;
+    let qrInterval = null;
+    let pollInterval = null;
+    let buyingInProgress = false;
+
+    function getOrdersStorageKey(uid) {
+      return `kz_orders_${uid}`;
+    }
+
+    function loadLocalOrders(uid) {
+      try {
+        const raw = localStorage.getItem(getOrdersStorageKey(uid));
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocalOrders(uid, list) {
+      try {
+        localStorage.setItem(getOrdersStorageKey(uid), JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function updateHeaderUI() {
+      document.getElementById("u-id").innerText = memberId;
+      document.getElementById("u-bal").innerText = balance.toFixed(2);
+      document.getElementById("topup-member-label").innerText = memberId;
+      document.getElementById("orders-modal-uid").innerText = memberId;
+      document.getElementById("my-orders-count").innerText = myOrders.length;
+      localStorage.setItem("kz_unique_member_id", memberId);
+    }
+
+    function filterCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = "cat-btn bg-cyan-500 text-slate-950 px-4 py-1.5 rounded-full text-xs font-bold transition";
+        } else {
+          btn.className = "cat-btn bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-4 py-1.5 rounded-full text-xs font-semibold transition";
+        }
+      });
+      renderAccounts();
+    }
+
+    function renderAccounts() {
+      const grid = document.getElementById("accounts-grid");
+      const list = currentCategory === "all"
+        ? allAccounts
+        : allAccounts.filter(a => a.category === currentCategory);
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center text-slate-400 py-10">មិនមានអីវ៉ាន់ក្នុងប្រភេទនេះទេ។</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(acc => `
+        <div class="bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-4">
+              ${ICONS[acc.key] || ICONS.chatgpt_pro}
+              <span class="bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold">${acc.duration}</span>
+            </div>
+            <h4 class="font-bold text-base text-white mb-1">${acc.title}</h4>
+            <div class="text-lg font-extrabold text-emerald-400 mb-2">$${Number(acc.price).toFixed(2)} <span class="text-xs font-normal text-slate-400">/ ${acc.duration}</span></div>
+            <p class="text-xs text-slate-400 leading-relaxed mb-5">${acc.desc}</p>
+          </div>
+          <button onclick="buyAccount('${acc.id}')" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 py-2.5 rounded-xl text-sm font-bold transition">
+            ទិញឥឡូវនេះ
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function renderMyOrders() {
+      const box = document.getElementById("orders-list-box");
+      if (!myOrders.length) {
+        box.innerHTML = `<div class="text-center text-slate-400 py-8 text-sm">អ្នកមិនទាន់មានអីវ៉ាន់ដែលបានទិញសម្រាប់គណនី <b class="text-cyan-400">${memberId}</b> នៅឡើយទេ។</div>`;
+        return;
+      }
+      box.innerHTML = myOrders.map(ord => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="font-bold text-sm text-white">${ord.title} (${ord.duration || "1ខែ"})</span>
+            <span class="text-xs font-bold text-emerald-400">$${Number(ord.price || 0).toFixed(2)}</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mb-2">🧾 ${ord.order_id || ""} · 🕒 ${ord.purchased_at || ""}</div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 font-mono text-xs text-cyan-300 select-all break-all">${ord.account_data}</div>
+        </div>
+      `).join("");
+    }
+
+    async function checkPendingSavedDeposit() {
+      try {
+        const raw = localStorage.getItem("kz_pending_dep");
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.dep_id || saved.uid !== memberId) return;
+        if (Date.now() - Number(saved.created_at || 0) > 600000) {
+          localStorage.removeItem("kz_pending_dep");
+          return;
+        }
+        const res = await fetch(`${API_URL}/api/check_khqr/${encodeURIComponent(saved.dep_id)}`, { signal: AbortSignal.timeout(4000) });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok && data.status === "PAID") {
+            balance = parseFloat(data.balance);
+            localStorage.removeItem("kz_pending_dep");
+            updateHeaderUI();
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function syncBackend() {
+      myOrders = loadLocalOrders(memberId);
+      updateHeaderUI();
+      await checkPendingSavedDeposit();
+      try {
+        const accRes = await fetch(`${API_URL}/api/accounts`, { signal: AbortSignal.timeout(3000) });
+        if (accRes.ok) {
+          const accData = await accRes.json();
+          if (accData.ok && Array.isArray(accData.accounts) && accData.accounts.length > 0) {
+            allAccounts = accData.accounts.map(a => {
+              const fallback = DEMO_ACCOUNTS.find(d => d.id === a.id || d.title === a.title) || {};
+              return { ...fallback, ...a, key: a.key || fallback.key || "chatgpt_pro", category: a.category || fallback.category || "ai", duration: a.duration || fallback.duration || "1ខែ" };
+            });
+            renderAccounts();
+          }
+        }
+        const userRes = await fetch(`${API_URL}/api/user/${encodeURIComponent(memberId)}`, { signal: AbortSignal.timeout(3000) });
+        if (userRes.ok) {
+          const userData = await userRes.json();
+          if (userData.ok) {
+            balance = parseFloat(userData.balance || 0);
+            if (Array.isArray(userData.orders) && userData.orders.length > 0) {
+              myOrders = userData.orders;
+              saveLocalOrders(memberId, myOrders);
+            }
+            updateHeaderUI();
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function buyAccount(accId) {
+      if (buyingInProgress) return;
+      const acc = allAccounts.find(a => a.id === accId);
+      if (!acc) return;
+      const price = parseFloat(acc.price);
+
+      if (balance < price) {
+        alert(`❌ ទឹកប្រាក់មិនគ្រប់គ្រាន់!\nអ្នកមាន $${balance.toFixed(2)} តែត្រូវការ $${price.toFixed(2)}។\nសូមចុច "+ ដាក់ប្រាក់" ដើម្បីស្កេន Bakong KHQR (Auto Payment)។`);
+        openTopupModal(price);
+        return;
+      }
+
+      if (!confirm(`តើអ្នកចង់ទិញ "${acc.title}" (${acc.duration}) ក្នុងតម្លៃ $${price.toFixed(2)} មែនទេ?`)) return;
+
+      buyingInProgress = true;
+      try {
+        const res = await fetch(`${API_URL}/api/buy`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid: memberId, acc_id: acc.id }),
+          signal: AbortSignal.timeout(4000)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          balance = parseFloat(data.new_balance);
+          const orderEntry = {
+            order_id: `ORD-${Date.now()}`,
+            title: acc.title,
+            duration: acc.duration,
+            price: price,
+            account_data: data.account_data,
+            purchased_at: new Date().toLocaleString()
+          };
+          myOrders.unshift(orderEntry);
+          saveLocalOrders(memberId, myOrders);
+          updateHeaderUI();
+          renderAccounts();
+          showResultModal(data.account_data);
+        } else {
+          alert("❌ " + (data.error || "មិនអាចទិញបានទេ"));
+          await syncBackend();
+        }
+      } catch (_) {
+        alert("⚠️ មិនអាចភ្ជាប់ទៅ Server បានទេ! សូមព្យាយាមម្តងទៀត (មិនមានការកាត់លុយទេ)។");
+      } finally {
+        buyingInProgress = false;
+      }
+    }
+
+    function crc16Ccitt(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let bit = 0; bit < 8; bit++) {
+          if ((crc & 0x8000) !== 0) {
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          } else {
+            crc = (crc << 1) & 0xFFFF;
+          }
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function buildKHQRPayload(amount) {
+      const amtStr = Number(amount).toFixed(2);
+      const tlv = (tag, val) => {
+        const s = String(val);
+        return tag + String(s.length).padStart(2, "0") + s;
+      };
+      const merchantInfo = tlv("00", "mon_samnang@bkrt") + tlv("01", memberId);
+      const addData = tlv("01", "KZSTORE") + tlv("07", memberId);
+      const withoutCrc =
+        tlv("00", "01") +
+        tlv("01", "12") +
+        tlv("29", merchantInfo) +
+        tlv("52", "5999") +
+        tlv("53", "840") +
+        tlv("54", amtStr) +
+        tlv("58", "KH") +
+        tlv("59", "KhmerSmm") +
+        tlv("60", "Phnom Penh") +
+        tlv("62", addData) +
+        "6304";
+      return withoutCrc + crc16Ccitt(withoutCrc);
+    }
+
+    function renderQRCodeBox(payloadText) {
+      const box = document.getElementById("qr-canvas-box");
+      box.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(box, {
+          text: payloadText,
+          width: 170,
+          height: 170,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        const img = document.createElement("img");
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=" + encodeURIComponent(payloadText);
+        img.alt = "Bakong KHQR";
+        img.className = "w-[170px] h-[170px] mx-auto rounded-lg";
+        box.appendChild(img);
+      }
+    }
+
+    function startCountdown() {
+      clearInterval(qrInterval);
+      let rem = 300;
+      const timerEl = document.getElementById("qr-timer");
+      const updateClock = () => {
+        const m = String(Math.floor(rem / 60)).padStart(2, "0");
+        const s = String(rem % 60).padStart(2, "0");
+        timerEl.innerText = `${m}:${s}`;
+        if (rem <= 0) {
+          clearInterval(qrInterval);
+          clearInterval(pollInterval);
+          document.getElementById("qr-status-msg").innerText = "⏰ QR ផុតកំណត់! ចុច បង្កើត QR ម្ដងទៀត";
+        }
+        rem--;
+      };
+      updateClock();
+      qrInterval = setInterval(updateClock, 1000);
+    }
+
+    async function checkPaymentOnceNow() {
+      if (!currentDepId) {
+        const raw = localStorage.getItem("kz_pending_dep");
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.dep_id) currentDepId = parsed.dep_id;
+          } catch (_) {}
+        }
+      }
+      if (!currentDepId) {
+        await syncBackend();
+        return;
+      }
+      document.getElementById("qr-status-msg").innerText = "⚡ កំពុងឆែកជាមួយ Bakong...";
+      try {
+        const res = await fetch(`${API_URL}/api/check_khqr/${encodeURIComponent(currentDepId)}`, { signal: AbortSignal.timeout(4000) });
+        const data = await res.json();
+        if (data.ok && data.status === "PAID") {
+          clearInterval(pollInterval);
+          clearInterval(qrInterval);
+          localStorage.removeItem("kz_pending_dep");
+          balance = parseFloat(data.balance);
+          updateHeaderUI();
+          document.getElementById("qr-status-msg").innerHTML = `<span class="text-emerald-600 font-bold">✅ បង់ប្រាក់ជោគជ័យ! បូកលុយស្វ័យប្រវត្តិរួចរាល់</span>`;
+          setTimeout(() => closeTopupModal(), 1000);
+        } else {
+          document.getElementById("qr-status-msg").innerText = "🔄 មិនទាន់ឃើញការបង់ប្រាក់ទេ — កំពុងបន្តឆែក Auto...";
+        }
+      } catch (_) {
+        document.getElementById("qr-status-msg").innerText = "⚠️ មិនអាចភ្ជាប់ Server បានទេ";
+      }
+    }
+
+    function startPaymentPolling() {
+      clearInterval(pollInterval);
+      if (!currentDepId) return;
+      pollInterval = setInterval(async () => {
+        try {
+          const res = await fetch(`${API_URL}/api/check_khqr/${encodeURIComponent(currentDepId)}`, { signal: AbortSignal.timeout(4000) });
+          const data = await res.json();
+          if (data.ok && data.status === "PAID") {
+            clearInterval(pollInterval);
+            clearInterval(qrInterval);
+            localStorage.removeItem("kz_pending_dep");
+            balance = parseFloat(data.balance);
+            updateHeaderUI();
+            document.getElementById("qr-status-msg").innerHTML = `<span class="text-emerald-600 font-bold">✅ បង់ប្រាក់ជោគជ័យ! បូកលុយស្វ័យប្រវត្តិរួចរាល់</span>`;
+            setTimeout(() => closeTopupModal(), 1000);
+          }
+        } catch (_) {}
+      }, 3000);
+    }
+
+    async function generateQR() {
+      const rawVal = parseFloat(document.getElementById("topup-amount").value);
+      if (isNaN(rawVal) || rawVal < 0.10) {
+        alert("សូមកំណត់ចំនួនទឹកប្រាក់ចាប់ពី $0.10 ឡើងទៅជាមុនសិន!");
+        return;
+      }
+      const amt = Math.round(rawVal * 100) / 100;
+
+      document.getElementById("qr-result-section").classList.remove("hidden");
+      document.getElementById("qr-amt-display").innerText = `$${amt.toFixed(2)}`;
+      document.getElementById("qr-status-msg").innerText = "កំពុងបង្កើត Bakong KHQR...";
+
+      let payload = buildKHQRPayload(amt);
+      currentDepId = null;
+
+      try {
+        const res = await fetch(`${API_URL}/api/create_khqr`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid: memberId, amount: amt }),
+          signal: AbortSignal.timeout(4000)
+        });
+        const data = await res.json();
+        if (data.ok && data.qr_str) {
+          payload = data.qr_str;
+          currentDepId = data.dep_id;
+          localStorage.setItem("kz_pending_dep", JSON.stringify({
+            dep_id: data.dep_id,
+            uid: memberId,
+            amount: amt,
+            created_at: Date.now()
+          }));
+          document.getElementById("qr-status-msg").innerText = "🔄 កំពុងរង់ចាំការទូទាត់ស្វ័យប្រវត្តិ (Auto)...";
+          startPaymentPolling();
+        } else {
+          document.getElementById("qr-status-msg").innerText = "⚠️ មិនអាចបង្កើត KHQR ពី Server បានទេ";
+        }
+      } catch (_) {
+        document.getElementById("qr-status-msg").innerText = "⚠️ មិនអាចភ្ជាប់ Server បានទេ";
+      }
+
+      renderQRCodeBox(payload);
+      startCountdown();
+    }
+
+    function selectPresetAmount(amt) {
+      document.getElementById("topup-amount").value = Number(amt).toFixed(2);
+      document.querySelectorAll(".preset-amt").forEach(btn => {
+        const active = parseFloat(btn.innerText.replace("$", "")) === Number(amt);
+        btn.className = active
+          ? "preset-amt bg-cyan-500/20 border border-cyan-500 text-cyan-300 py-2 rounded-xl text-xs font-bold transition"
+          : "preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition";
+      });
+    }
+
+    function clearPresetSelection() {
+      document.querySelectorAll(".preset-amt").forEach(btn => {
+        btn.className = "preset-amt bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-xl text-xs font-bold transition";
+      });
+    }
+
+    function downloadQR() {
+      const canvas = document.querySelector("#qr-canvas-box canvas");
+      const img = document.querySelector("#qr-canvas-box img");
+      const link = document.createElement("a");
+      if (canvas) {
+        link.href = canvas.toDataURL("image/png");
+      } else if (img) {
+        link.href = img.src;
+      } else {
+        return;
+      }
+      link.download = `khqr_${memberId}_${document.getElementById("topup-amount").value}.png`;
+      link.click();
+    }
+
+    function openTopupModal(minAmt) {
+      clearInterval(qrInterval);
+      clearInterval(pollInterval);
+      document.getElementById("qr-result-section").classList.add("hidden");
+      clearPresetSelection();
+
+      if (minAmt && minAmt > 0) {
+        document.getElementById("topup-amount").value = Number(minAmt).toFixed(2);
+      } else {
+        document.getElementById("topup-amount").value = "";
+      }
+
+      document.getElementById("topup-member-label").innerText = memberId;
+      const modal = document.getElementById("topup-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeTopupModal() {
+      clearInterval(qrInterval);
+      clearInterval(pollInterval);
+      const modal = document.getElementById("topup-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function openMemberModal() {
+      document.getElementById("member-input").value = memberId;
+      const modal = document.getElementById("member-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeMemberModal() {
+      const modal = document.getElementById("member-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function copyMemberCode() {
+      navigator.clipboard?.writeText(memberId).catch(() => {});
+      alert("✅ បានចម្លងលេខកូដសមាជិក: " + memberId);
+    }
+
+    function generateNewUniqueMember() {
+      if (!confirm("តើអ្នកប្រាកដទេថាចង់បង្កើតលេខកូដសមាជិកថ្មី? (សមតុល្យ និងអីវ៉ាន់ចាស់នឹងស្ថិតនៅក្រោមកូដចាស់)")) return;
+      let nextCode = createUniqueMemberCode();
+      while (nextCode === memberId) {
+        nextCode = createUniqueMemberCode();
+      }
+      memberId = nextCode;
+      balance = 0.00;
+      myOrders = loadLocalOrders(memberId);
+      document.getElementById("member-input").value = memberId;
+      updateHeaderUI();
+      syncBackend();
+    }
+
+    function openMyOrdersModal() {
+      renderMyOrders();
+      const modal = document.getElementById("orders-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeMyOrdersModal() {
+      const modal = document.getElementById("orders-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function showResultModal(secretText) {
+      document.getElementById("acc-secret").innerText = secretText;
+      const modal = document.getElementById("result-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeResultModal() {
+      const modal = document.getElementById("result-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    myOrders = loadLocalOrders(memberId);
+    updateHeaderUI();
+    renderAccounts();
+    syncBackend();
+  </script>
+</body>
+</html>
